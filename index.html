@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Chastity Clicker v0.3</title>
+    <style>
+        /* --- СТИЛИ (CSS) --- */
+        body {
+            background-color: #1e1e1e;
+            color: white;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* Верхняя панель */
+        .header {
+            width: 100%;
+            padding: 15px 0;
+            text-align: center;
+            background: #2b2b2b;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.5);
+            z-index: 10;
+        }
+
+        .score-container {
+            font-size: 24px;
+            font-weight: bold;
+            color: #d4af37;
+        }
+
+        .sub-text {
+            font-size: 12px;
+            color: #aaa;
+            margin-top: 5px;
+        }
+
+        /* ЭКРАНЫ */
+        .screen {
+            flex-grow: 1;
+            width: 100%;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            overflow-y: auto;
+            padding-bottom: 80px;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* ИГРА */
+        .game-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+
+        #click-btn {
+            width: 250px;
+            height: 250px;
+            background-color: #333;
+            border-radius: 50%;
+            border: 4px solid #d4af37;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.1s;
+            position: relative;
+            background-size: cover;
+            background-position: center;
+            background-image: url('belt.png'); background-color: transparent; 
+        }
+
+        #click-btn:active {
+            transform: scale(0.95);
+        }
+
+        .stamina-container {
+            width: 80%;
+            height: 15px;
+            background-color: #333;
+            border-radius: 10px;
+            margin-top: 30px;
+            overflow: hidden;
+            border: 1px solid #555;
+        }
+
+        .stamina-bar {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #ff8c00, #ff4500);
+            transition: width 0.1s linear;
+        }
+
+        /* МАГАЗИН */
+        .shop-item {
+            background-color: #2b2b2b;
+            width: 90%;
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #ff8c00;
+        }
+
+        .item-info h4 { margin: 0; font-size: 16px; }
+        .item-info p { margin: 5px 0 0; font-size: 12px; color: #aaa; }
+
+        .buy-btn {
+            background-color: #444;
+            color: white;
+            border: 1px solid #d4af37;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .buy-btn:active { background-color: #d4af37; color: black; }
+
+        /* ЗАДАНИЯ / КОНТРАКТЫ */
+        .contract-card {
+            background: #2b2b2b;
+            width: 85%;
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid #444;
+        }
+
+        .timer-display {
+            font-size: 40px;
+            font-weight: bold;
+            color: #d4af37;
+            margin: 20px 0;
+            font-family: monospace;
+        }
+
+        .action-btn {
+            background: linear-gradient(45deg, #d4af37, #b8860b);
+            border: none;
+            color: black;
+            font-weight: bold;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+            transition: transform 0.2s;
+        }
+        
+        .action-btn:active { transform: scale(0.95); }
+        .action-btn:disabled { background: #555; color: #888; box-shadow: none; cursor: not-allowed; }
+
+        .status-text {
+            color: #ff4500;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        /* МЕНЮ */
+        .menu {
+            width: 100%;
+            height: 70px;
+            background: #2b2b2b;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            position: fixed;
+            bottom: 0;
+            border-top: 1px solid #444;
+        }
+        .menu-btn {
+            background: none; border: none; color: #666; font-size: 12px;
+            display: flex; flex-direction: column; align-items: center; width: 25%;
+        }
+        .menu-btn span { font-size: 20px; margin-bottom: 3px; }
+        .menu-btn.active { color: #d4af37; }
+
+        /* АНИМАЦИИ */
+        .floating-text {
+            position: absolute;
+            color: #d4af37;
+            font-weight: bold;
+            font-size: 24px;
+            pointer-events: none;
+            animation: floatUp 0.8s ease-out forwards;
+            z-index: 100;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-80px) scale(1.2); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="score-container"><span id="score">0</span> 💎</div>
+        <div class="sub-text">Сила клика: <span id="click-power-display">1</span></div>
+    </div>
+
+    <div id="game-screen" class="screen active">
+        <div class="game-content">
+            <div id="click-btn">
+                <span style="font-size: 40px;">🔒</span> 
+            </div>
+            <div class="stamina-container">
+                <div class="stamina-bar" id="stamina-bar"></div>
+            </div>
+            <div style="margin-top: 5px; color: #aaa; font-size: 12px;">Выносливость</div>
+        </div>
+    </div>
+
+    <div id="shop-screen" class="screen">
+        <div style="margin-top: 10px; color: #aaa;">Улучшения</div>
+        <div class="shop-item">
+            <div class="item-info">
+                <h4>Покорность</h4>
+                <p>+1 к силе клика</p>
+            </div>
+            <button class="buy-btn" onclick="buyUpgrade('click')">
+                Цена: <span id="price-click">100</span>
+            </button>
+        </div>
+        <div class="shop-item">
+            <div class="item-info">
+                <h4>Дыхательные практики</h4>
+                <p>Выносливость восстанавливается быстрее</p>
+            </div>
+            <button class="buy-btn" onclick="buyUpgrade('stamina')">
+                Цена: <span id="price-stamina">200</span>
+            </button>
+        </div>
+    </div>
+
+    <div id="tasks-screen" class="screen">
+        <div style="margin-top: 20px; color: #aaa;">Текущий контракт</div>
+        
+        <div class="contract-card">
+            <div id="contract-status" class="status-text">СВОБОДЕН</div>
+            <div id="contract-desc">Нажми кнопку, чтобы начать случайное испытание воздержания.</div>
+            
+            <div id="timer-display" class="timer-display">00:00:00</div>
+            
+            <button id="contract-btn" class="action-btn" onclick="handleContract()">Начать</button>
+        </div>
+
+        <div style="margin-top: 20px; padding: 20px; color: #777; text-align: center; font-size: 12px;">
+            <p>ℹ️ Таймер работает даже при закрытом приложении.</p>
+        </div>
+    </div>
+
+    <div class="menu">
+        <button class="menu-btn active" onclick="switchScreen('game-screen', this)"><span>🔒</span>Главная</button>
+        <button class="menu-btn" onclick="switchScreen('shop-screen', this)"><span>🛒</span>Магазин</button>
+        <button class="menu-btn" onclick="switchScreen('tasks-screen', this)"><span>📜</span>Задания</button>
+    </div>
+
+    <script>
+        // --- ДАННЫЕ ИГРЫ ---
+        let gameData = {
+            score: 0,
+            clickPower: 1,
+            stamina: 100,
+            maxStamina: 100,
+            staminaRegen: 1,
+            priceClick: 100,
+            priceStamina: 200,
+            
+            // Данные контракта
+            contractActive: false,
+            contractEndTime: 0, // Время окончания в миллисекундах (timestamp)
+            contractReward: 0
+        };
+
+        // --- ЗАГРУЗКА ---
+        function loadGame() {
+            const savedData = localStorage.getItem('chastityClickerSave');
+            if (savedData) {
+                gameData = { ...gameData, ...JSON.parse(savedData) };
+            }
+            updateUI();
+            checkContractStatus(); // Проверяем таймер при запуске
+        }
+
+        // --- СОХРАНЕНИЕ ---
+        function saveGame() {
+            localStorage.setItem('chastityClickerSave', JSON.stringify(gameData));
+        }
+        setInterval(saveGame, 5000);
+
+        // --- UI ЭЛЕМЕНТЫ ---
+        const scoreEl = document.getElementById('score');
+        const clickPowerEl = document.getElementById('click-power-display');
+        const staminaBar = document.getElementById('stamina-bar');
+        const clickBtn = document.getElementById('click-btn');
+        const priceClickEl = document.getElementById('price-click');
+        const priceStaminaEl = document.getElementById('price-stamina');
+
+        // Элементы контракта
+        const contractStatusEl = document.getElementById('contract-status');
+        const contractDescEl = document.getElementById('contract-desc');
+        const timerDisplayEl = document.getElementById('timer-display');
+        const contractBtn = document.getElementById('contract-btn');
+
+        // --- ОБНОВЛЕНИЕ ЭКРАНА ---
+        function updateUI() {
+            scoreEl.innerText = Math.floor(gameData.score);
+            clickPowerEl.innerText = gameData.clickPower;
+            staminaBar.style.width = gameData.stamina + '%';
+            priceClickEl.innerText = gameData.priceClick;
+            priceStaminaEl.innerText = gameData.priceStamina;
+        }
+
+        // --- КЛИКЕР ---
+        clickBtn.addEventListener('click', (e) => {
+            if (gameData.stamina >= 10) {
+                gameData.score += gameData.clickPower;
+                gameData.stamina -= 10;
+                showFloatingText(e.clientX, e.clientY, '+' + gameData.clickPower);
+                if (navigator.vibrate) navigator.vibrate(50);
+                updateUI();
+            } else {
+                clickBtn.style.borderColor = 'red';
+                setTimeout(() => clickBtn.style.borderColor = '#d4af37', 200);
+            }
+        });
+
+        // --- РЕГЕНЕРАЦИЯ ---
+        setInterval(() => {
+            if (gameData.stamina < gameData.maxStamina) {
+                gameData.stamina += gameData.staminaRegen;
+                if (gameData.stamina > gameData.maxStamina) gameData.stamina = gameData.maxStamina;
+                updateUI();
+            }
+        }, 200);
+
+        // --- МАГАЗИН ---
+        function buyUpgrade(type) {
+            if (type === 'click' && gameData.score >= gameData.priceClick) {
+                gameData.score -= gameData.priceClick;
+                gameData.clickPower += 1;
+                gameData.priceClick = Math.floor(gameData.priceClick * 1.5);
+            } else if (type === 'stamina' && gameData.score >= gameData.priceStamina) {
+                gameData.score -= gameData.priceStamina;
+                gameData.staminaRegen += 0.5;
+                gameData.priceStamina = Math.floor(gameData.priceStamina * 1.5);
+            }
+            updateUI();
+            saveGame();
+        }
+
+        // --- ЛОГИКА КОНТРАКТОВ ---
+        
+        // Нажатие кнопки
+        function handleContract() {
+            if (!gameData.contractActive) {
+                startContract();
+            } else {
+                // Если контракт активен, кнопка может служить для завершения
+                checkContractStatus();
+            }
+        }
+
+        function startContract() {
+            // Генерируем случайное время: от 10 секунд до 1 минуты (ДЛЯ ТЕСТА)
+            // В реальной версии можно сделать: Math.floor(Math.random() * 180) + 30 (минут)
+            const minutes = Math.floor(Math.random() * 5) + 1; // 1-5 минут для теста
+            const ms = minutes * 60 * 1000;
+            
+            const now = new Date().getTime();
+            gameData.contractEndTime = now + ms;
+            gameData.contractActive = true;
+            gameData.contractReward = minutes * 100; // Награда зависит от времени
+
+            saveGame();
+            updateContractUI();
+        }
+
+        // Проверка статуса таймера (запускается каждую секунду)
+        function checkContractStatus() {
+            if (!gameData.contractActive) {
+                resetContractUI();
+                return;
+            }
+
+            const now = new Date().getTime();
+            const distance = gameData.contractEndTime - now;
+
+            if (distance < 0) {
+                // Таймер вышел!
+                completeContract();
+            } else {
+                // Таймер идет
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+                timerDisplayEl.innerText = 
+                    (hours < 10 ? "0" + hours : hours) + ":" + 
+                    (minutes < 10 ? "0" + minutes : minutes) + ":" + 
+                    (seconds < 10 ? "0" + seconds : seconds);
+                
+                contractStatusEl.innerText = "⛔ ЗАТОЧЕНИЕ";
+                contractStatusEl.style.color = "red";
+                contractDescEl.innerText = "Жди окончания таймера. Награда: " + gameData.contractReward + " 💎";
+                contractBtn.innerText = "Ждать...";
+                contractBtn.disabled = true;
+            }
+        }
+
+        // Завершение контракта
+        function completeContract() {
+            gameData.score += gameData.contractReward;
+            gameData.contractActive = false;
+            
+            alert("Контракт выполнен! Вы получили " + gameData.contractReward + " очков.");
+            
+            saveGame();
+            resetContractUI();
+            updateUI();
+        }
+
+        function resetContractUI() {
+            timerDisplayEl.innerText = "00:00:00";
+            contractStatusEl.innerText = "СВОБОДЕН";
+            contractStatusEl.style.color = "#ff4500";
+            contractDescEl.innerText = "Нажми кнопку, чтобы начать новый контракт.";
+            contractBtn.innerText = "Начать";
+            contractBtn.disabled = false;
+        }
+
+        // Обновление таймера каждую секунду
+        setInterval(checkContractStatus, 1000);
+
+        // Обновление интерфейса контракта при переключении
+        function updateContractUI() {
+            checkContractStatus();
+        }
+
+
+        // --- НАВИГАЦИЯ ---
+        function switchScreen(screenId, btnElement) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('active'));
+            btnElement.classList.add('active');
+            
+            if (screenId === 'tasks-screen') {
+                updateContractUI();
+            }
+        }
+
+        // --- ЭФФЕКТЫ ---
+        function showFloatingText(x, y, text) {
+            const el = document.createElement('div');
+            el.classList.add('floating-text');
+            el.innerText = text;
+            const randomX = (Math.random() - 0.5) * 40;
+            el.style.left = (x + randomX) + 'px';
+            el.style.top = y + 'px';
+            document.body.appendChild(el);
+            setTimeout(() => el.remove(), 800);
+        }
+
+        loadGame();
+    </script>
+</body>
+</html>
