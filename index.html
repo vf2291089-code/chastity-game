@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chastity RPG v3.7 Compact</title>
+    <title>Chastity RPG v3.8 Trauma</title>
     <style>
         /* --- СТИЛИ (CSS) --- */
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -36,9 +36,9 @@
         /* СТАТУС БАР */
         .status-bar { 
             display: flex; gap: 5px; overflow-x: auto; padding: 2px 0; min-height: 35px; align-items: center; 
-            scrollbar-width: none; /* Firefox */
+            scrollbar-width: none; 
         }
-        .status-bar::-webkit-scrollbar { display: none; } /* Chrome */
+        .status-bar::-webkit-scrollbar { display: none; }
         
         .status-icon { 
             width: 32px; height: 32px; background: #333; border-radius: 5px; border: 1px solid #777; 
@@ -54,11 +54,11 @@
         
         .status-timer { position: absolute; top: 0; right: 0; font-size: 8px; padding: 0 2px; background: rgba(0,0,0,0.8); color: #fff; line-height: 1;}
 
-        /* ИГРОВАЯ ЗОНА (ОСНОВНОЙ КОНТЕЙНЕР) */
+        /* ИГРОВАЯ ЗОНА */
         .game-area { 
             flex-grow: 1; display: flex; flex-direction: column; 
-            align-items: center; justify-content: space-evenly; /* Равномерное распределение */
-            position: relative; padding: 10px 0 60px 0; /* Отступ снизу для меню */
+            align-items: center; justify-content: space-evenly; 
+            position: relative; padding: 10px 0 60px 0; 
             overflow-y: auto;
         }
         
@@ -100,15 +100,27 @@
         .belt-img:active { transform: scale(0.95); }
 
         /* ИНТЕРФЕЙС НИЖЕ ПОЯСА */
-        .bottom-ui-group { width: 85%; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+        .bottom-ui-group { width: 85%; display: flex; flex-direction: column; gap: 5px; align-items: center; }
 
         /* ВЫНОСЛИВОСТЬ */
-        .stamina-wrapper { width: 100%; position: relative; }
+        .stamina-wrapper { width: 100%; position: relative; margin-bottom: 5px; }
         .stamina-bar { width: 100%; height: 20px; background: #222; border: 1px solid #555; border-radius: 10px; overflow: hidden; position: relative;}
         .st-fill { height: 100%; width: 100%; background: #00ff00; transition: width 0.2s; }
         .st-fill.exhausted { background: #555; }
         .st-fill.infinite { background: #00ffff; box-shadow: 0 0 10px #00ffff; }
         .st-overlay-text { position: absolute; width: 100%; top: 0; text-align: center; font-size: 11px; line-height: 20px; color: #fff; text-shadow: 0 0 2px black; font-weight: bold; }
+        
+        .rest-timer-text { text-align: center; color: #ff4444; font-weight: bold; font-size: 12px; margin-bottom: 3px; display: none; }
+        
+        /* ШКАЛА БОЛИ (ЗАЖИМЫ) */
+        .pain-bar-wrapper { width: 100%; height: 6px; background: #111; border-radius: 3px; overflow: hidden; display: none; margin-top: 3px; }
+        .pain-fill { height: 100%; width: 0%; background: #d000d0; transition: width 0.1s linear; }
+
+        /* ТРАВМА ИНДИКАТОР */
+        .trauma-alert { 
+            color: red; font-weight: bold; font-size: 12px; animation: pulseRed 1s infinite; 
+            text-align: center; display: none; border: 1px solid red; padding: 2px; border-radius: 5px; background: rgba(50,0,0,0.8);
+        }
 
         /* КОНТРАКТ */
         #contract-ui { 
@@ -194,14 +206,13 @@
         @keyframes floatUp { to { transform: translateY(-80px); opacity: 0; } }
         @keyframes pulseRed { 0% { box-shadow: 0 0 0 red; } 50% { box-shadow: 0 0 10px red; } 100% { box-shadow: 0 0 0 red; } }
 
-        /* ЧИТ КНОПКА - КОМПАКТНАЯ */
+        /* ЧИТ КНОПКА */
         .cheat-btn { 
             position: fixed; bottom: 70px; left: 10px; 
             background: rgba(0,0,0,0.3); border: 1px dashed #555; 
             font-size: 9px; color: #777; padding: 5px; z-index: 999; cursor: pointer; 
         }
 
-        /* МЕДИА ЗАПРОСЫ ДЛЯ МОБИЛЬНЫХ */
         @media (max-width: 400px) {
             .mistress-container { width: 110px; height: 110px; }
             .belt-container { width: 180px; height: 180px; }
@@ -248,9 +259,14 @@
 
         <div class="bottom-ui-group">
             <div class="stamina-wrapper">
+                <div class="trauma-alert" id="trauma-ui">⚠️ ТРАВМА (-50% ВЫНОСЛИВОСТИ)</div>
+                <div class="rest-timer-text" id="rest-timer">ОТДЫХ: 00:00</div>
                 <div class="stamina-bar">
                     <div class="st-fill" id="stamina-fill" style="width: 100%;"></div>
                     <div class="st-overlay-text" id="st-text">100 / 100</div>
+                </div>
+                <div class="pain-bar-wrapper" id="clamps-bar-ui">
+                    <div class="pain-fill" id="clamps-bar-fill"></div>
                 </div>
             </div>
             
@@ -350,7 +366,7 @@
             <h3>Уровень</h3>
             <div style="background:#222; padding:10px; border-radius:10px; border:1px solid #444; margin-bottom:20px;">
                 <p>Текущий уровень: <span id="lvl-val" style="color:#d4af37; font-weight:bold;">1</span></p>
-                <button class="big-btn" onclick="buyLevel()">Повысить (<span id="lvl-price">0</span>💎)</button>
+                <button id="lvl-up-btn" class="big-btn" onclick="buyLevel()">Повысить (<span id="lvl-price">0</span>💎)</button>
             </div>
             <div class="section-title">ВЫБОР ГОСПОЖИ</div>
             <div id="mistress-list-container"></div>
@@ -392,7 +408,8 @@
                 { id: 'electro', name: "Стимулятор", price: 2000, type: 'electro', img: "acc_electro.png", base: 5, desc: "+5/сек. Опасно: онемение." },
                 { id: 'bulb', name: "Груша", price: 3000, type: 'air', img: "acc_air.png", base: 10, desc: "+10% Клик. Опасно: усталость." },
                 { id: 'plug', name: "Пробка", price: 5000, type: 'weight', img: "acc_plug.png", base: 30, desc: "+30 Удар. Опасно: растяжение." },
-                { id: 'enema', name: "Клизма", price: 4000, type: 'water', img: "acc_enema.png", base: 10, desc: "+10/сек. Опасно: протечка." }
+                { id: 'enema', name: "Клизма", price: 4000, type: 'water', img: "acc_enema.png", base: 10, desc: "+10/сек. Опасно: протечка." },
+                { id: 'clamps', name: "Зажимы", price: 4000, type: 'pain', img: "clamps.png", base: 1, desc: "+1/0.3сек. -25сил/3сек. Риск: ТРАВМА." }
             ],
             themes: [
                 { id: 'default', name: "Темный", price: 0, img: "bg_default.jpg", desc: "Стандартный фон." },
@@ -403,21 +420,30 @@
                     id: 'default', name: "Новичок", reqLvl: 1, img: "mistress_default.png", 
                     desc: "Милая и добрая.",
                     phrases: ["Ты молодец...", "Мне нравится твоя покорность", "Продолжай", "У тебя хорошо получается"],
-                    debuffPhrases: { bulb: "Ты устал? Отдохни!", plug: "Больно? Прости...", enema: "Ой, беги в ванную!", electro: "Слишком сильно?" },
+                    equipPhrases: {
+                        electro: "Осторожно, током бьет!", bulb: "Надеюсь, не натрет...", plug: "Ого, какая большая...", enema: "Только аккуратно...", clamps: "Выглядит больно!"
+                    },
+                    debuffPhrases: { bulb: "Ты устал? Отдохни!", plug: "Больно? Прости...", enema: "Ой, беги в ванную!", electro: "Слишком сильно?", clamps: "О боже! Снимай скорее!" },
                     dialogueRoot: 'start_novice'
                 },
                 { 
                     id: 'strict', name: "Строгая", reqLvl: 3, img: "mistress_strict.png", 
                     desc: "+20% к Клику, но -50% пассива.",
                     phrases: ["Работай!", "Не отвлекайся!", "Ты жалок.", "Я жду результата."],
-                    debuffPhrases: { bulb: "Устал? Слабак.", plug: "Растянулся? Отлично.", enema: "Только попробуй испачкать пол!", electro: "Терпи боль!" },
+                    equipPhrases: {
+                        electro: "Включи на максимум.", bulb: "Качай быстрее.", plug: "Заполни пустоту.", enema: "Терпи.", clamps: "Надень и страдай."
+                    },
+                    debuffPhrases: { bulb: "Устал? Слабак.", plug: "Растянулся? Отлично.", enema: "Только попробуй испачкать пол!", electro: "Терпи боль!", clamps: "Слабак! Не выдержал." },
                     dialogueRoot: 'start_strict'
                 },
                 { 
                     id: 'queen', name: "Королева", reqLvl: 5, img: "mistress_queen.png", 
                     desc: "Удваивает пассивный доход.",
                     phrases: ["Развлекай меня.", "Ты моя игрушка.", "Поклонись."],
-                    debuffPhrases: { bulb: "Сломался?", plug: "Твои страдания забавляют.", enema: "Фу. Уйди.", electro: "Бесполезная вещь." },
+                    equipPhrases: {
+                        electro: "Танцуй для меня.", bulb: "Скучно.", plug: "Это твое место.", enema: "Очищайся.", clamps: "Украшение боли."
+                    },
+                    debuffPhrases: { bulb: "Сломался?", plug: "Твои страдания забавляют.", enema: "Фу. Уйди.", electro: "Бесполезная вещь.", clamps: "Ха-ха-ха!" },
                     dialogueRoot: 'start_queen'
                 }
             ],
@@ -435,7 +461,7 @@
 
         // --- СОСТОЯНИЕ (GAME STATE) ---
         let game = {
-            score: 0, level: 1, stamina: 100, maxStamina: 100,
+            score: 0, level: 1, stamina: 100,
             settings: { muteMistress: false },
             
             staminaLocked: false, staminaLockEnd: 0,
@@ -446,13 +472,17 @@
             
             equipped: { belt: 0, acc: [], mistress: 'default', theme: 'default' },
             accFatigue: { bulb: 0, plug: 0, enema: 0, electro: 0 },
+            
+            // Новое для зажимов
+            clampsPain: 0, clampsActive: false, clampsTicker: 0, traumaEnd: 0,
+
             activeDebuffs: { bulb: 0, plug: 0, enema: 0, electro: 0 },
 
             activeContract: null, achieved: [],
             stats: { totalClicks: 0, timesExhausted: 0, contracts: 0 }
         };
 
-        // --- ЛОГИКА ВВОДА (FIXED FOR MOBILE) ---
+        // --- ЛОГИКА ВВОДА ---
         const beltZone = document.getElementById('belt-zone');
         let input = { down: false, startY:0, time:0, holdInt:null, force:0, lastX: 0, lastY: 0 };
 
@@ -460,14 +490,12 @@
             if(game.staminaLocked) return;
             if(game.stamina <= 0 && Date.now() > game.infiniteStaminaEnd) return;
 
-            // Получаем координаты для анимации
             let clientY = e.touches ? e.touches[0].clientY : e.clientY;
             let clientX = e.touches ? e.touches[0].clientX : e.clientX;
             
             input.down = true; 
             input.startY = clientY; 
-            input.lastX = clientX; // Запоминаем X
-            input.lastY = clientY; // Запоминаем Y
+            input.lastX = clientX; input.lastY = clientY;
             input.time = Date.now(); 
             input.force = 0;
             
@@ -494,14 +522,12 @@
 
         beltZone.addEventListener('mousedown', handleStart);
         beltZone.addEventListener('touchstart', (e) => { e.preventDefault(); handleStart(e); });
-        
         window.addEventListener('mouseup', handleEnd);
         window.addEventListener('touchend', handleEnd);
 
         // --- ДЕЙСТВИЯ ---
         function processAction(type, force = 0, x = 0, y = 0) {
             if(game.staminaLocked) return;
-            // Координаты по умолчанию центр, если не переданы
             if(!x) x = window.innerWidth/2;
             if(!y) y = window.innerHeight/2;
 
@@ -531,6 +557,12 @@
         }
 
         // --- РАСЧЕТЫ ---
+        function getMaxStamina() {
+            let base = 100 + (game.level - 1) * 20;
+            if (Date.now() < game.traumaEnd) base = Math.floor(base * 0.5); // Травма режет пополам
+            return base;
+        }
+
         function getBeltPower(id) {
             let base = DB.belts.find(b=>b.id===id).power;
             let lvl = game.beltLevels[id] || 1;
@@ -571,7 +603,11 @@
                 if(Date.now() < game.activeDebuffs.bulb) gain *= 0.7;
                 if(game.equipped.mistress === 'strict') gain *= 1.2;
             } else { // Hit
-                cost = game.maxStamina * 0.75;
+                // Сила пропорционально зажатию (от 10% до 75% макс стамины)
+                let maxS = getMaxStamina();
+                let pct = force / 10; // 0.1 to 1.0
+                cost = maxS * (pct * 0.75); 
+                
                 gain = force * 5;
                 if(hasAccType('weight')) gain += getAccEffectVal('plug');
                 if(Date.now() < game.activeDebuffs.plug) gain *= 0.6;
@@ -590,7 +626,6 @@
         // --- УСТАЛОСТЬ И СНЯТИЕ ПРЕДМЕТОВ ---
         function tickAccessoryFatigue() {
             let types = ['bulb', 'plug', 'enema', 'electro'];
-            
             types.forEach(t => {
                 let accType = (t === 'bulb') ? 'air' : (t==='plug'?'weight':(t==='enema'?'water':'electro'));
                 let accId = game.equipped.acc.find(id => DB.acc.find(a=>a.id===id).type === accType);
@@ -619,20 +654,50 @@
 
             let m = DB.mistresses.find(x => x.id === game.equipped.mistress);
             let phrase = m.debuffPhrases[type] || "Осторожнее!";
-            let msg = "";
-            if(type === 'bulb') msg = "ПЕРЕСТАРАЛСЯ (Снято)";
-            if(type === 'plug') msg = "РАСТЯНУЛСЯ (Снято)";
-            if(type === 'enema') msg = "ПРОТЕЧКА (Снято)";
-            if(type === 'electro') msg = "ОНЕМЕНИЕ (Снято)";
-
-            spawnText(msg, window.innerWidth/2, window.innerHeight/2 - 100, 'red');
+            spawnText("СНЯТО!", window.innerWidth/2, window.innerHeight/2 - 100, 'red');
             showSpeech(phrase);
-            alert(`ПРЕДМЕТ СНЯТ!\n${msg}\nНаложен штраф на 5 минут.`);
+            alert(`ПРЕДМЕТ СНЯТ!\nНаложен штраф на 5 минут.`);
             updateUI();
+        }
+
+        // --- ЛОГИКА ЗАЖИМОВ (СКОРОСТНОЙ ЦИКЛ) ---
+        function updateClamps() {
+            if(game.equipped.acc.includes('clamps') && !game.staminaLocked) {
+                game.clampsTicker++;
+                // +1 очко каждые 0.3 сек (3 тика)
+                if(game.clampsTicker % 3 === 0) game.score += 1;
+                // -25 стамины каждые 3 сек (30 тиков)
+                if(game.clampsTicker % 30 === 0 && Date.now() > game.infiniteStaminaEnd) {
+                    game.stamina -= 25;
+                    if(game.stamina <= 0) { game.stamina=0; activateStaminaLock(); }
+                }
+                
+                // Боль +1% каждый тик (10% в сек)
+                game.clampsPain += 1;
+                if(game.clampsPain >= 100) {
+                    // СРЫВ
+                    game.clampsPain = 0;
+                    game.equipped.acc = game.equipped.acc.filter(id => id !== 'clamps');
+                    game.traumaEnd = Date.now() + 600000; // 10 мин
+                    alert("ЗАЖИМЫ СЛЕТЕЛИ!\nТРАВМА: -50% Выносливости на 10 минут.");
+                    let m = DB.mistresses.find(x => x.id === game.equipped.mistress);
+                    showSpeech(m.debuffPhrases['clamps']);
+                }
+            } else {
+                game.clampsPain = 0;
+            }
         }
 
         // --- ГЛАВНЫЙ ЦИКЛ ---
         let secCounter = 0;
+        
+        // Быстрый цикл (0.1 сек) для зажимов и плавности
+        setInterval(() => {
+            updateClamps();
+            updateUI(); // Частое обновление для плавных полосок
+        }, 100);
+
+        // Медленный цикл (1 сек) для всего остального
         setInterval(() => {
             let now = Date.now();
             secCounter++;
@@ -645,8 +710,9 @@
                     spawnText("Готов!", window.innerWidth/2, window.innerHeight/2, '#0f0');
                 }
             } else {
-                if(game.stamina < game.maxStamina && now > game.infiniteStaminaEnd) game.stamina += 1;
-                if(now < game.infiniteStaminaEnd) game.stamina = game.maxStamina;
+                let maxS = getMaxStamina();
+                if(game.stamina < maxS && now > game.infiniteStaminaEnd) game.stamina += 1;
+                if(now < game.infiniteStaminaEnd) game.stamina = maxS;
             }
 
             game.score += calcPassive();
@@ -657,7 +723,6 @@
                     alert("Контракт выполнен!");
                 }
             }
-            updateUI();
         }, 1000);
 
         setInterval(() => {
@@ -681,10 +746,37 @@
             let p = calcPassive(); document.getElementById('ui-passive').innerText = `+${Math.floor(p)}/с`;
             let c = calcClickPower('click').gain; document.getElementById('ui-click').innerText = `+${c}/к`;
 
-            let stPct = (game.stamina / game.maxStamina) * 100; if(stPct<0) stPct=0; if(stPct>100) stPct=100;
+            let maxS = getMaxStamina();
+            let stPct = (game.stamina / maxS) * 100; if(stPct<0) stPct=0; if(stPct>100) stPct=100;
             document.getElementById('stamina-fill').style.width = stPct + "%";
             document.getElementById('stamina-fill').className = game.staminaLocked ? 'st-fill exhausted' : (Date.now()<game.infiniteStaminaEnd ? 'st-fill infinite' : 'st-fill');
-            document.getElementById('st-text').innerText = game.staminaLocked ? `ОТДЫХ` : `${Math.floor(game.stamina)} / ${game.maxStamina}`;
+            document.getElementById('st-text').innerText = game.staminaLocked ? `ОТДЫХ` : `${Math.floor(game.stamina)} / ${maxS}`;
+
+            // Таймер отдыха
+            let restEl = document.getElementById('rest-timer');
+            if(game.staminaLocked) {
+                let left = Math.ceil((game.staminaLockEnd - Date.now())/1000);
+                if(left < 0) left = 0;
+                let min = Math.floor(left/60); let sec = left % 60;
+                restEl.style.display = 'block';
+                restEl.innerText = `ОТДЫХ: ${min}:${sec<10?'0'+sec:sec}`;
+            } else {
+                restEl.style.display = 'none';
+            }
+
+            // Шкала зажимов
+            let cBar = document.getElementById('clamps-bar-ui');
+            let cFill = document.getElementById('clamps-bar-fill');
+            if(game.equipped.acc.includes('clamps')) {
+                cBar.style.display = 'block';
+                cFill.style.width = game.clampsPain + '%';
+            } else {
+                cBar.style.display = 'none';
+            }
+
+            // Индикатор травмы
+            let tEl = document.getElementById('trauma-ui');
+            if(Date.now() < game.traumaEnd) tEl.style.display = 'block'; else tEl.style.display = 'none';
 
             if(game.activeContract) {
                 document.getElementById('contract-ui').style.display = "block";
@@ -703,12 +795,19 @@
             
             game.equipped.acc.forEach(accId => {
                 let item = DB.acc.find(a => a.id === accId);
+                // Зажимы не имеют усталости, у них отдельная шкала
+                if(item.type === 'pain') return; 
+
                 let tKey = (item.type === 'air') ? 'bulb' : (item.type==='weight'?'plug':(item.type==='water'?'enema':'electro'));
                 let fatigue = game.accFatigue[tKey] || 0;
                 let html = `<div class="status-icon" style="background-image:url('${item.img}')">`;
                 html += `<div class="fatigue-bar"><div class="fatigue-fill ${fatigue>80?'danger':''}" style="width:${fatigue}%"></div></div></div>`;
                 sb.innerHTML += html;
             });
+
+            if(game.equipped.acc.includes('clamps')) {
+                sb.innerHTML += `<div class="status-icon" style="background-image:url('clamps.png'); border-color:#d000d0;"></div>`;
+            }
 
             let types = ['bulb', 'plug', 'enema', 'electro'];
             types.forEach(tKey => {
@@ -738,9 +837,13 @@
             game.equipped.acc.forEach(id => {
                 let item = DB.acc.find(a => a.id === id);
                 let val = getAccEffectVal(id);
-                let desc = (item.type === 'electro' || item.type === 'water') ? `+${val}/сек` : (item.type === 'air' ? `+${val}% Клика` : `+${val} Удара`);
+                let desc = "";
+                if(item.type === 'pain') desc = "Боль растет...";
+                else desc = (item.type === 'electro' || item.type === 'water') ? `+${val}/сек` : (item.type === 'air' ? `+${val}% Клика` : `+${val} Удара`);
                 addRow(tbody, item.name, desc, 'plus');
             });
+            
+            if(Date.now() < game.traumaEnd) addRow(tbody, "ТРАВМА", "Макс сил -50%", 'bad');
 
             let types = ['bulb', 'plug', 'enema', 'electro'];
             types.forEach(tKey => {
@@ -792,7 +895,7 @@
                     case 0: game.score = Math.max(0, game.score-100); txt = "-100 очков!"; break;
                     case 1: game.score += 100; txt = "+100 очков!"; break;
                     case 2: game.staminaLocked = true; game.staminaLockEnd = Date.now()+300000; txt = "Отдых 5 мин!"; break;
-                    case 3: game.infiniteStaminaEnd = Date.now()+300000; game.stamina=game.maxStamina; txt = "Бесконечная стамина!"; break;
+                    case 3: game.infiniteStaminaEnd = Date.now()+300000; game.stamina=getMaxStamina(); txt = "Бесконечная стамина!"; break;
                     case 4: game.scoreMultVal = 5; game.scoreMultEnd = Date.now()+300000; txt = "x5 Доход (5м)!"; break;
                     case 5: game.cursedClicks = 100; txt = "100 пустых кликов!"; break;
                 }
@@ -837,14 +940,25 @@
                     btn.onclick = () => { game.equipped.belt = item.id; renderInventory(tab); updateUI(); };
                 } else {
                     let tKey = (item.type === 'air') ? 'bulb' : (item.type==='weight'?'plug':(item.type==='water'?'enema':'electro'));
-                    let isDebuffed = Date.now() < game.activeDebuffs[tKey];
+                    let isDebuffed = false;
+                    if(item.type !== 'pain') { // Зажимы не блокируются дебафом
+                        isDebuffed = Date.now() < game.activeDebuffs[tKey];
+                    }
 
                     btn.innerText = equipped ? "Снять" : (isDebuffed ? "Остывает..." : "Надеть"); 
                     btn.disabled = isDebuffed && !equipped; 
                     
                     btn.onclick = () => {
                         if(isDebuffed) { alert("Предмет перегрет/сломан! Ждите окончания штрафа."); return; }
-                        if(equipped) game.equipped.acc = game.equipped.acc.filter(x=>x!==item.id); else game.equipped.acc.push(item.id);
+                        if(equipped) {
+                            game.equipped.acc = game.equipped.acc.filter(x=>x!==item.id);
+                            if(item.id === 'clamps') game.clampsPain = 0; // Сброс боли
+                        } else {
+                            // Фраза при надевании
+                            let m = DB.mistresses.find(x => x.id === game.equipped.mistress);
+                            if(m.equipPhrases && m.equipPhrases[item.id]) showSpeech(m.equipPhrases[item.id]);
+                            game.equipped.acc.push(item.id);
+                        }
                         renderInventory(tab); updateUI();
                     };
                 }
@@ -920,7 +1034,6 @@
             let el = document.createElement('div'); 
             el.className = 'floater'; 
             el.innerText = txt; 
-            // Корректировка, чтобы текст был по центру пальца/мыши
             el.style.left = (x - 20) + 'px'; 
             el.style.top = (y - 40) + 'px'; 
             el.style.color = c;
@@ -947,6 +1060,11 @@
         }
         function renderLevelMenu() {
             document.getElementById('lvl-val').innerText = game.level;
+            
+            // Расчет цены: 300 * 1.4^(lvl-1)
+            let cost = Math.floor(300 * Math.pow(1.4, game.level - 1));
+            document.getElementById('lvl-price').innerText = cost;
+
             const c = document.getElementById('mistress-list-container'); c.innerHTML = '';
             DB.mistresses.forEach(m => {
                 let locked = game.level < m.reqLvl;
@@ -961,8 +1079,13 @@
             });
         }
         function buyLevel() {
-            let cost = Math.floor(300 * Math.pow(1.3, game.level - 1));
-            if(game.score >= cost) { game.score -= cost; game.level++; game.maxStamina += 20; game.stamina = game.maxStamina; renderLevelMenu(); updateUI(); }
+            let cost = Math.floor(300 * Math.pow(1.4, game.level - 1));
+            if(game.score >= cost) { 
+                game.score -= cost; 
+                game.level++; 
+                // Увеличиваем макс стамину на 20 (но эффект травмы наложится в расчетах)
+                renderLevelMenu(); updateUI(); 
+            }
         }
         function renderContracts() {
             const l = document.getElementById('contract-list'); l.innerHTML = '';
