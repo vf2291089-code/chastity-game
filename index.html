@@ -3,9 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chastity RPG v3.6 Hardcore</title>
+    <title>Chastity RPG v3.7 Compact</title>
     <style>
         /* --- СТИЛИ (CSS) --- */
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
         body {
             background-color: #1e1e1e; color: white; font-family: 'Segoe UI', sans-serif;
             margin: 0; height: 100vh; overflow: hidden; display: flex; flex-direction: column;
@@ -13,98 +15,125 @@
             background-size: cover; background-position: center; transition: background 0.5s;
         }
 
-        /* ЧИТ КНОПКА */
-        .cheat-btn { position: absolute; top: 160px; left: 10px; background: rgba(0,0,0,0.5); border: 1px dashed #555; font-size: 10px; color: #555; padding: 5px; z-index: 999; cursor: pointer; }
-
         /* ВЕРХНЯЯ ПАНЕЛЬ */
         .top-bar {
-            background: rgba(0,0,0,0.95); padding: 8px 15px; border-bottom: 2px solid #d4af37;
-            display: flex; flex-direction: column; gap: 5px; z-index: 10;
+            background: rgba(0,0,0,0.9); padding: 5px 10px; border-bottom: 1px solid #d4af37;
+            display: flex; flex-direction: column; gap: 5px; z-index: 10; flex-shrink: 0;
         }
-        .res-row { display: flex; justify-content: space-between; align-items: flex-start; }
+        .res-row { display: flex; justify-content: space-between; align-items: center; }
         
-        .score-box { text-align: right; display: flex; flex-direction: column; align-items: flex-end; }
-        .score { font-size: 26px; color: #d4af37; font-weight: bold; text-shadow: 0 0 5px black; line-height: 1; margin-bottom: 2px;}
-        .stat-row { font-size: 11px; font-weight: bold; display: flex; align-items: center; gap: 5px; }
+        .score-box { text-align: right; }
+        .score { font-size: 20px; color: #d4af37; font-weight: bold; text-shadow: 0 0 5px black; line-height: 1; }
+        .stat-row { font-size: 10px; font-weight: bold; display: flex; justify-content: flex-end; gap: 10px; margin-top: 2px;}
         .passive-text { color: #00ff00; }
         .click-text { color: #00ffff; }
 
-        .lvl-badge { background: #333; border: 1px solid #d4af37; color: white; padding: 5px 12px; border-radius: 15px; font-size: 13px; cursor: pointer; align-self: center; font-weight: bold;}
+        .lvl-badge { 
+            background: #333; border: 1px solid #d4af37; color: white; 
+            padding: 2px 8px; border-radius: 12px; font-size: 12px; cursor: pointer; font-weight: bold;
+        }
         
         /* СТАТУС БАР */
-        .status-bar { display: flex; gap: 8px; overflow-x: auto; padding: 5px 0; min-height: 45px; align-items: center; cursor: pointer; }
+        .status-bar { 
+            display: flex; gap: 5px; overflow-x: auto; padding: 2px 0; min-height: 35px; align-items: center; 
+            scrollbar-width: none; /* Firefox */
+        }
+        .status-bar::-webkit-scrollbar { display: none; } /* Chrome */
         
         .status-icon { 
-            width: 38px; height: 38px; background: #333; border-radius: 5px; border: 1px solid #777; 
+            width: 32px; height: 32px; background: #333; border-radius: 5px; border: 1px solid #777; 
             display: flex; justify-content: center; align-items: center; background-size: cover; 
-            position: relative; flex-shrink: 0; overflow: hidden; box-shadow: 0 0 5px rgba(0,0,0,0.5);
+            position: relative; flex-shrink: 0; overflow: hidden;
         }
-        
-        /* Иконка Дебаффа */
         .status-icon.debuff-icon { border-color: red; background-color: #200; animation: pulseRed 2s infinite; }
-        .debuff-symbol { font-size: 20px; }
+        .debuff-symbol { font-size: 16px; }
 
-        /* Мини-полоска усталости */
-        .fatigue-bar {
-            position: absolute; bottom: 0; left: 0; width: 100%; height: 4px; background: #222;
-        }
+        .fatigue-bar { position: absolute; bottom: 0; left: 0; width: 100%; height: 3px; background: #222; }
         .fatigue-fill { height: 100%; background: #00ff00; width: 0%; transition: width 0.5s; }
         .fatigue-fill.danger { background: red; }
         
-        .status-timer { position: absolute; top: 0; right: 0; font-size: 9px; padding: 1px 3px; background: rgba(0,0,0,0.8); color: #fff; line-height: 1;}
+        .status-timer { position: absolute; top: 0; right: 0; font-size: 8px; padding: 0 2px; background: rgba(0,0,0,0.8); color: #fff; line-height: 1;}
 
-        /* ИГРОВАЯ ЗОНА */
-        .game-area { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; }
+        /* ИГРОВАЯ ЗОНА (ОСНОВНОЙ КОНТЕЙНЕР) */
+        .game-area { 
+            flex-grow: 1; display: flex; flex-direction: column; 
+            align-items: center; justify-content: space-evenly; /* Равномерное распределение */
+            position: relative; padding: 10px 0 60px 0; /* Отступ снизу для меню */
+            overflow-y: auto;
+        }
         
         /* ГОСПОЖА */
-        .mistress-container { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 5; display: flex; flex-direction: column; align-items: center; }
-        .mistress-avatar {
-            width: 220px; height: 220px;
-            border-radius: 50%; border: 4px solid #d4af37; background: #222; 
-            background-size: cover; cursor: pointer; box-shadow: 0 0 25px rgba(0,0,0,0.8);
-            transition: transform 0.2s; position: relative;
+        .mistress-container { 
+            position: relative; width: 140px; height: 140px; 
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            margin-bottom: 10px;
         }
-        .mistress-avatar:active { transform: scale(0.98); }
-        .mistress-name { background: rgba(0,0,0,0.7); padding: 2px 10px; border-radius: 10px; margin-top: -15px; font-size: 12px; border: 1px solid #d4af37; z-index: 6; }
+        .mistress-avatar {
+            width: 100%; height: 100%;
+            border-radius: 50%; border: 3px solid #d4af37; background: #222; 
+            background-size: cover; cursor: pointer; box-shadow: 0 0 15px rgba(0,0,0,0.8);
+            transition: transform 0.1s; position: relative; z-index: 2;
+        }
+        .mistress-avatar:active { transform: scale(0.95); }
+        .mistress-name { 
+            background: rgba(0,0,0,0.8); padding: 2px 8px; border-radius: 8px; 
+            margin-top: -12px; font-size: 11px; border: 1px solid #d4af37; z-index: 3; 
+        }
         
         .speech-bubble {
-            position: absolute; top: 20px; right: -130px; width: 120px; background: white; color: black;
-            padding: 10px; border-radius: 15px; font-size: 11px; text-align: center;
-            display: none; box-shadow: 0 5px 15px rgba(0,0,0,0.5); z-index: 7; font-weight: bold;
+            position: absolute; top: 0; right: -90px; width: 100px; background: white; color: black;
+            padding: 8px; border-radius: 10px; font-size: 10px; text-align: center;
+            display: none; box-shadow: 0 5px 15px rgba(0,0,0,0.5); z-index: 4; font-weight: bold;
         }
-        .speech-bubble::after { content: ''; position: absolute; left: -8px; top: 15px; border-width: 8px 8px 8px 0; border-style: solid; border-color: transparent white transparent transparent; }
+        .speech-bubble::after { content: ''; position: absolute; left: -6px; top: 15px; border-width: 6px 6px 6px 0; border-style: solid; border-color: transparent white transparent transparent; }
 
-        /* ШКАЛЫ */
-        .force-meter-v {
-            position: absolute; right: 15px; top: 30%; height: 200px; width: 20px; 
-            background: #222; border: 2px solid #555; border-radius: 10px; 
-            display: none; flex-direction: column-reverse; overflow: hidden; z-index: 20;
-            box-shadow: 0 0 10px white;
+        /* ПОЯС */
+        .belt-container { 
+            position: relative; width: 220px; height: 220px; 
+            display: flex; justify-content: center; align-items: center; 
+            z-index: 1; margin: 0 auto;
         }
-        .force-fill-v { width: 100%; height: 0%; background: linear-gradient(0deg, yellow, red); transition: height 0.1s; }
-
-        .belt-container { position: relative; width: 260px; height: 260px; display: flex; justify-content: center; align-items: center; margin-top: 200px; z-index: 2;}
         .belt-img { 
             width: 100%; height: 100%; background-size: contain; background-repeat: no-repeat; background-position: center;
             filter: drop-shadow(0 0 10px rgba(0,0,0,0.5)); transition: transform 0.1s;
         }
         .belt-img:active { transform: scale(0.95); }
 
-        .stamina-wrapper { width: 80%; margin-top: 20px; position: relative; z-index: 2; }
-        .stamina-bar { width: 100%; height: 25px; background: #222; border: 1px solid #555; border-radius: 10px; overflow: hidden; position: relative;}
+        /* ИНТЕРФЕЙС НИЖЕ ПОЯСА */
+        .bottom-ui-group { width: 85%; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+
+        /* ВЫНОСЛИВОСТЬ */
+        .stamina-wrapper { width: 100%; position: relative; }
+        .stamina-bar { width: 100%; height: 20px; background: #222; border: 1px solid #555; border-radius: 10px; overflow: hidden; position: relative;}
         .st-fill { height: 100%; width: 100%; background: #00ff00; transition: width 0.2s; }
         .st-fill.exhausted { background: #555; }
         .st-fill.infinite { background: #00ffff; box-shadow: 0 0 10px #00ffff; }
-        .st-overlay-text { position: absolute; width: 100%; top: 0; text-align: center; font-size: 12px; line-height: 25px; color: #fff; text-shadow: 0 0 2px black; font-weight: bold; }
+        .st-overlay-text { position: absolute; width: 100%; top: 0; text-align: center; font-size: 11px; line-height: 20px; color: #fff; text-shadow: 0 0 2px black; font-weight: bold; }
 
-        #contract-ui { display:none; width: 80%; margin-top:10px; background:rgba(0,0,0,0.8); padding:10px; border-radius:10px; border: 1px solid #d4af37; text-align: center; z-index: 2; }
-
-        /* МЕНЮ */
-        .nav-menu {
-            height: 60px; background: #111; border-top: 1px solid #333; display: flex; justify-content: space-around; align-items: center; z-index: 50;
+        /* КОНТРАКТ */
+        #contract-ui { 
+            display:none; width: 100%; background:rgba(0,0,0,0.8); 
+            padding: 5px; border-radius: 8px; border: 1px solid #d4af37; text-align: center; 
         }
-        .nav-btn { background: none; border: none; color: #666; font-size: 24px; display: flex; flex-direction: column; align-items: center; width: 20%; }
-        .nav-btn span { font-size: 10px; margin-top: 2px; }
+
+        /* ШКАЛА СИЛЫ (ВЕРТИКАЛЬНАЯ) */
+        .force-meter-v {
+            position: absolute; right: 10px; top: 50%; transform: translateY(-50%); 
+            height: 150px; width: 15px; 
+            background: #222; border: 1px solid #555; border-radius: 10px; 
+            display: none; flex-direction: column-reverse; overflow: hidden; z-index: 20;
+            box-shadow: 0 0 10px white;
+        }
+        .force-fill-v { width: 100%; height: 0%; background: linear-gradient(0deg, yellow, red); transition: height 0.1s; }
+
+        /* НИЖНЕЕ МЕНЮ */
+        .nav-menu {
+            height: 55px; background: #111; border-top: 1px solid #333; 
+            display: flex; justify-content: space-around; align-items: center; 
+            position: fixed; bottom: 0; width: 100%; z-index: 50;
+        }
+        .nav-btn { background: none; border: none; color: #666; font-size: 22px; display: flex; flex-direction: column; align-items: center; width: 20%; padding: 5px 0; }
+        .nav-btn span { font-size: 9px; margin-top: 2px; }
         .nav-btn.active { color: #d4af37; }
 
         /* МОДАЛКИ */
@@ -113,58 +142,71 @@
             z-index: 100; display: none; flex-direction: column; align-items: center; justify-content: center;
         }
         .modal-content {
-            width: 85%; background: #2b2b2b; border: 2px solid #d4af37; border-radius: 15px;
-            max-height: 90%; overflow-y: auto; padding: 15px; text-align: center; position: relative;
+            width: 90%; background: #2b2b2b; border: 2px solid #d4af37; border-radius: 15px;
+            max-height: 85%; overflow-y: auto; padding: 15px; text-align: center; position: relative;
         }
         .close-btn { position: absolute; top: 10px; right: 15px; font-size: 28px; color: #888; cursor: pointer; }
         
         .status-table { width: 100%; text-align: left; border-collapse: collapse; margin-top: 10px; }
         .status-table th { color: #aaa; font-size: 10px; border-bottom: 1px solid #555; padding: 5px; }
-        .status-table td { padding: 8px 5px; border-bottom: 1px solid #333; font-size: 13px; }
+        .status-table td { padding: 8px 5px; border-bottom: 1px solid #333; font-size: 12px; }
         
-        .shop-grid { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 10px; }
+        .shop-grid { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 10px; }
         .item-card {
-            width: 80px; background: #1a1a1a; border: 1px solid #444; border-radius: 8px; padding: 5px;
+            width: 75px; background: #1a1a1a; border: 1px solid #444; border-radius: 8px; padding: 5px;
             display: flex; flex-direction: column; align-items: center; cursor: pointer; position: relative;
         }
         .item-card.selected { border-color: #00ffff; box-shadow: 0 0 5px #00ffff; }
         .item-card.owned { border-color: #00ff00; }
         .item-card.equipped { border-color: #d4af37; box-shadow: 0 0 8px #d4af37; }
-        .item-img { width: 60px; height: 60px; background: #333; margin-bottom: 5px; background-size: cover; border-radius: 5px;}
-        .item-lvl-tag { position: absolute; top: 2px; right: 2px; background: gold; color: black; font-size: 10px; padding: 1px 3px; border-radius: 3px; font-weight: bold; }
+        .item-img { width: 50px; height: 50px; background: #333; margin-bottom: 5px; background-size: cover; border-radius: 5px;}
+        .item-lvl-tag { position: absolute; top: 2px; right: 2px; background: gold; color: black; font-size: 9px; padding: 1px 3px; border-radius: 3px; font-weight: bold; }
 
         .item-preview-panel {
             margin-top: 15px; padding: 10px; background: #222; border: 1px solid #555; border-radius: 8px;
             display: none; flex-direction: column; align-items: center;
         }
-        .item-preview-title { color: #d4af37; font-weight: bold; margin-bottom: 5px; }
-        .item-preview-desc { font-size: 12px; color: #ccc; margin-bottom: 10px; width: 100%; text-align: left; }
-        .item-preview-price { color: #00ff00; font-weight: bold; margin-bottom: 5px; }
+        .item-preview-title { color: #d4af37; font-weight: bold; margin-bottom: 5px; font-size: 14px;}
+        .item-preview-desc { font-size: 11px; color: #ccc; margin-bottom: 10px; width: 100%; text-align: left; }
+        .item-preview-price { color: #00ff00; font-weight: bold; margin-bottom: 5px; font-size: 12px;}
 
         .big-btn {
             background: linear-gradient(45deg, #d4af37, #b8860b); border: none; color: black; font-weight: bold;
-            padding: 12px; border-radius: 25px; width: 100%; margin-top: 10px; font-size: 14px; cursor: pointer;
+            padding: 10px; border-radius: 20px; width: 100%; margin-top: 10px; font-size: 14px; cursor: pointer;
         }
         .big-btn.pink { background: linear-gradient(45deg, #ff69b4, #c71585); color: white; }
         .big-btn.blue { background: linear-gradient(45deg, #1e90ff, #00bfff); color: white; }
         .big-btn:disabled { background: #444; color: #888; cursor: not-allowed; }
         
-        .section-title { width:100%; border-bottom:1px solid #555; color:#aaa; margin:10px 0; font-size:12px; text-align:left; }
+        .section-title { width:100%; border-bottom:1px solid #555; color:#aaa; margin:10px 0; font-size:11px; text-align:left; }
 
         .dialogue-box { background: #222; padding: 15px; border-radius: 10px; border: 1px solid #555; text-align: left; }
         .d-text { font-size: 14px; margin-bottom: 15px; line-height: 1.4; }
         .d-opt { background: #333; border: 1px solid #444; color: #ddd; padding: 10px; margin-bottom: 8px; border-radius: 5px; cursor: pointer; font-size: 13px; }
-        .d-opt:hover { border-color: #d4af37; color: white; background: #444; }
 
         .toast {
-            position: fixed; top: 120px; left: 50%; transform: translateX(-50%);
-            background: rgba(255, 215, 0, 0.9); color: black; padding: 10px 20px;
+            position: fixed; top: 80px; left: 50%; transform: translateX(-50%);
+            background: rgba(255, 215, 0, 0.9); color: black; padding: 8px 20px;
             border-radius: 20px; font-weight: bold; z-index: 200; display: none;
-            box-shadow: 0 0 15px gold; text-align: center; width: 80%;
+            box-shadow: 0 0 15px gold; text-align: center; width: 90%; font-size: 12px;
         }
-        .floater { position: absolute; font-weight: bold; pointer-events: none; animation: floatUp 1s forwards; text-shadow: 0 0 3px black; z-index: 99;}
-        @keyframes floatUp { to { transform: translateY(-50px); opacity: 0; } }
+        .floater { position: absolute; font-weight: bold; pointer-events: none; animation: floatUp 1s forwards; text-shadow: 0 0 3px black; z-index: 99; font-size: 20px;}
+        @keyframes floatUp { to { transform: translateY(-80px); opacity: 0; } }
         @keyframes pulseRed { 0% { box-shadow: 0 0 0 red; } 50% { box-shadow: 0 0 10px red; } 100% { box-shadow: 0 0 0 red; } }
+
+        /* ЧИТ КНОПКА - КОМПАКТНАЯ */
+        .cheat-btn { 
+            position: fixed; bottom: 70px; left: 10px; 
+            background: rgba(0,0,0,0.3); border: 1px dashed #555; 
+            font-size: 9px; color: #777; padding: 5px; z-index: 999; cursor: pointer; 
+        }
+
+        /* МЕДИА ЗАПРОСЫ ДЛЯ МОБИЛЬНЫХ */
+        @media (max-width: 400px) {
+            .mistress-container { width: 110px; height: 110px; }
+            .belt-container { width: 180px; height: 180px; }
+            .score { font-size: 18px; }
+        }
     </style>
 </head>
 <body>
@@ -177,11 +219,9 @@
             <div class="lvl-badge" onclick="openModal('level-modal'); renderLevelMenu();">⭐ Lvl <span id="ui-level">1</span></div>
             <div class="score-box">
                 <div class="score"><span id="ui-score">0</span> 💎</div>
-                <div class="stat-row passive-text">
-                    <span>🟢</span> <span id="ui-passive">+0/сек</span>
-                </div>
-                <div class="stat-row click-text">
-                    <span>⚡</span> <span id="ui-click">+1/клик</span>
+                <div class="stat-row">
+                    <span class="passive-text" id="ui-passive">+0/с</span>
+                    <span class="click-text" id="ui-click">+1/к</span>
                 </div>
             </div>
         </div>
@@ -191,6 +231,7 @@
     </div>
 
     <div class="game-area" id="main-screen">
+        
         <div class="mistress-container">
             <div class="speech-bubble" id="mistress-bubble">Привет!</div>
             <div class="mistress-avatar" id="mistress-icon" onclick="openMistressMenu()" style="background-image: url('mistress_default.png');"></div>
@@ -205,17 +246,18 @@
             <div class="belt-img" id="belt-visual" style="background-image: url('belt0.png');"></div>
         </div>
 
-        <div class="stamina-wrapper">
-            <div class="stamina-bar">
-                <div class="st-fill" id="stamina-fill" style="width: 100%;"></div>
-                <div class="st-overlay-text" id="st-text">100 / 100</div>
+        <div class="bottom-ui-group">
+            <div class="stamina-wrapper">
+                <div class="stamina-bar">
+                    <div class="st-fill" id="stamina-fill" style="width: 100%;"></div>
+                    <div class="st-overlay-text" id="st-text">100 / 100</div>
+                </div>
             </div>
-        </div>
-        
-        <div id="contract-ui">
-            <div style="font-size:12px; color:#aaa; font-weight:bold;">🔥 АКТИВНЫЙ КОНТРАКТ 🔥</div>
-            <div id="contract-timer" style="font-size:20px; color:#d4af37; font-weight:bold; margin-top: 5px;">00:00:00</div>
-            <div style="font-size:10px; color:#00ff00;">Кликай и выполняй задания!</div>
+            
+            <div id="contract-ui">
+                <div style="font-size:10px; color:#aaa; font-weight:bold;">🔥 КОНТРАКТ 🔥</div>
+                <div id="contract-timer" style="font-size:16px; color:#d4af37; font-weight:bold;">00:00:00</div>
+            </div>
         </div>
     </div>
 
@@ -233,7 +275,7 @@
     <div id="mistress-menu-modal" class="modal">
         <div class="modal-content">
             <span class="close-btn" onclick="closeModals()">×</span>
-            <div id="m-menu-img" style="width:100px; height:100px; border-radius:50%; background-size:cover; margin:0 auto; border:2px solid #d4af37;"></div>
+            <div id="m-menu-img" style="width:80px; height:80px; border-radius:50%; background-size:cover; margin:0 auto; border:2px solid #d4af37;"></div>
             <h3 id="m-menu-name" style="margin-bottom:5px;">Госпожа</h3>
             <p style="font-size:12px; color:#aaa; margin-bottom:20px;">Чего желаешь?</p>
             <button class="big-btn blue" onclick="startDialogue('start')">💬 Поговорить</button>
@@ -289,17 +331,14 @@
                 <button class="lvl-badge" onclick="renderInventory('acc')">Аксессуары</button>
             </div>
             <div class="shop-grid" id="inventory-container"></div>
-            
             <div id="inv-preview" class="item-preview-panel">
                 <div id="inv-p-title" class="item-preview-title">Название</div>
                 <div id="inv-p-desc" class="item-preview-desc">Описание</div>
                 <button id="inv-equip-btn" class="big-btn">Надеть</button>
                 <button id="inv-upg-btn" class="big-btn blue" style="display:none; margin-top:5px;">Улучшить</button>
             </div>
-
             <div class="section-title" style="margin-top:20px;">НАСТРОЙКИ</div>
             <button id="mute-btn" class="big-btn" style="padding:10px; font-size:12px; background:#444;" onclick="toggleMute()">Голос Госпожи: ВКЛ</button>
-            
             <div class="section-title" style="margin-top:20px;">ДОСТИЖЕНИЯ</div>
             <div id="ach-list" style="max-height: 200px; overflow-y: auto;"></div>
         </div>
@@ -413,16 +452,28 @@
             stats: { totalClicks: 0, timesExhausted: 0, contracts: 0 }
         };
 
-        // --- ЛОГИКА ВВОДА ---
+        // --- ЛОГИКА ВВОДА (FIXED FOR MOBILE) ---
         const beltZone = document.getElementById('belt-zone');
-        let input = { down: false, startY:0, time:0, holdInt:null, force:0 };
+        let input = { down: false, startY:0, time:0, holdInt:null, force:0, lastX: 0, lastY: 0 };
 
-        const handleStart = (y) => {
+        const handleStart = (e) => {
             if(game.staminaLocked) return;
             if(game.stamina <= 0 && Date.now() > game.infiniteStaminaEnd) return;
-            input.down = true; input.startY = y; input.time = Date.now(); input.force = 0;
+
+            // Получаем координаты для анимации
+            let clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            let clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            
+            input.down = true; 
+            input.startY = clientY; 
+            input.lastX = clientX; // Запоминаем X
+            input.lastY = clientY; // Запоминаем Y
+            input.time = Date.now(); 
+            input.force = 0;
+            
             document.getElementById('force-bar').style.display = 'flex';
             document.getElementById('force-fill').style.height = '0%';
+            
             input.holdInt = setInterval(() => {
                 input.force++;
                 let pct = (input.force / 10) * 100; if(pct > 100) pct = 100;
@@ -436,22 +487,29 @@
             document.getElementById('force-bar').style.display = 'none';
             let dur = (Date.now() - input.time) / 1000;
             let force = Math.min(input.force, 10);
-            if(dur < 0.3) processAction('click'); else if(force >= 3) processAction('hit', force);
+            
+            if(dur < 0.3) processAction('click', 0, input.lastX, input.lastY); 
+            else if(force >= 3) processAction('hit', force, window.innerWidth/2, window.innerHeight/2);
         };
 
-        beltZone.addEventListener('mousedown', e => handleStart(e.clientY));
-        beltZone.addEventListener('touchstart', e => { e.preventDefault(); handleStart(e.touches[0].clientX, e.touches[0].clientY); });
+        beltZone.addEventListener('mousedown', handleStart);
+        beltZone.addEventListener('touchstart', (e) => { e.preventDefault(); handleStart(e); });
+        
         window.addEventListener('mouseup', handleEnd);
         window.addEventListener('touchend', handleEnd);
 
         // --- ДЕЙСТВИЯ ---
-        function processAction(type, force = 0) {
+        function processAction(type, force = 0, x = 0, y = 0) {
             if(game.staminaLocked) return;
+            // Координаты по умолчанию центр, если не переданы
+            if(!x) x = window.innerWidth/2;
+            if(!y) y = window.innerHeight/2;
+
             if(game.cursedClicks > 0) {
-                game.cursedClicks--; spawnText("ПУСТО", window.innerWidth/2, window.innerHeight/2, '#888'); updateUI(); return;
+                game.cursedClicks--; spawnText("ПУСТО", x, y, '#888'); updateUI(); return;
             }
             if(Date.now() < game.activeDebuffs.electro && type === 'click') {
-                spawnText("ОНЕМЕНИЕ", window.innerWidth/2, window.innerHeight/2, '#888'); return;
+                spawnText("ОНЕМЕНИЕ", x, y, '#888'); return;
             }
 
             let vals = calcClickPower(type, force);
@@ -462,8 +520,11 @@
             if(Date.now() > game.infiniteStaminaEnd) game.stamina -= stCost;
             game.score += gain;
             
-            if(type === 'click') { game.stats.totalClicks++; spawnText("ШЛЕП!", window.innerWidth/2+(Math.random()*40-20), window.innerHeight/2, '#fff'); }
-            else spawnText("УДАР!", window.innerWidth/2, window.innerHeight/2, 'red');
+            if(type === 'click') { 
+                game.stats.totalClicks++; 
+                spawnText("+" + Math.floor(gain), x, y, '#fff'); 
+            }
+            else spawnText("УДАР!", x, y, 'red');
 
             if(game.stamina <= 0) { game.stamina = 0; activateStaminaLock(); }
             updateUI(); checkAchievements();
@@ -473,13 +534,11 @@
         function getBeltPower(id) {
             let base = DB.belts.find(b=>b.id===id).power;
             let lvl = game.beltLevels[id] || 1;
-            // Усиленная формула: База + (Уровень-1) * 25% от Базы
             return Math.floor(base * (1 + (lvl-1)*0.25)); 
         }
         function getAccEffectVal(id) {
             let item = DB.acc.find(a=>a.id===id);
             let lvl = game.accLevels[id] || 1;
-            // +20% эффективности за уровень
             let val = item.base * (1 + (lvl-1)*0.2);
             return Math.floor(val);
         }
@@ -509,14 +568,12 @@
                      let bonusPct = getAccEffectVal('bulb'); 
                      gain *= (1 + bonusPct/100);
                 }
-                // Дебафф Груши: -30%
                 if(Date.now() < game.activeDebuffs.bulb) gain *= 0.7;
                 if(game.equipped.mistress === 'strict') gain *= 1.2;
             } else { // Hit
                 cost = game.maxStamina * 0.75;
                 gain = force * 5;
                 if(hasAccType('weight')) gain += getAccEffectVal('plug');
-                // Дебафф Пробки: -40%
                 if(Date.now() < game.activeDebuffs.plug) gain *= 0.6;
             }
             return { gain: Math.floor(gain), cost: cost };
@@ -538,10 +595,8 @@
                 let accType = (t === 'bulb') ? 'air' : (t==='plug'?'weight':(t==='enema'?'water':'electro'));
                 let accId = game.equipped.acc.find(id => DB.acc.find(a=>a.id===id).type === accType);
 
-                // Если предмет надет
                 if(accId) {
                     let lvl = game.accLevels[accId] || 1;
-                    // Рост усталости: база 2%, уменьшается с уровнем
                     let grow = Math.max(0.5, 2 - (lvl-1)*0.2);
                     game.accFatigue[t] += grow;
                     
@@ -550,7 +605,6 @@
                         triggerDebuff(t, accId);
                     }
                 } else {
-                    // Если снят - остывает
                     if(Date.now() > game.activeDebuffs[t]) {
                         game.accFatigue[t] = Math.max(0, game.accFatigue[t] - 5);
                     }
@@ -559,10 +613,8 @@
         }
         
         function triggerDebuff(type, accId) {
-            let duration = 300000; // 5 минут
+            let duration = 300000; 
             game.activeDebuffs[type] = Date.now() + duration;
-            
-            // СНИМАЕМ ПРЕДМЕТ АВТОМАТИЧЕСКИ
             game.equipped.acc = game.equipped.acc.filter(id => id !== accId);
 
             let m = DB.mistresses.find(x => x.id === game.equipped.mistress);
@@ -626,8 +678,8 @@
         function updateUI() {
             document.getElementById('ui-score').innerText = Math.floor(game.score);
             document.getElementById('ui-level').innerText = game.level;
-            let p = calcPassive(); document.getElementById('ui-passive').innerText = `+${Math.floor(p)}/сек`;
-            let c = calcClickPower('click').gain; document.getElementById('ui-click').innerText = `+${c}/клик`;
+            let p = calcPassive(); document.getElementById('ui-passive').innerText = `+${Math.floor(p)}/с`;
+            let c = calcClickPower('click').gain; document.getElementById('ui-click').innerText = `+${c}/к`;
 
             let stPct = (game.stamina / game.maxStamina) * 100; if(stPct<0) stPct=0; if(stPct>100) stPct=100;
             document.getElementById('stamina-fill').style.width = stPct + "%";
@@ -647,10 +699,8 @@
             let belt = DB.belts.find(b => b.id === game.equipped.belt);
             document.getElementById('belt-visual').style.backgroundImage = `url('${belt.img}')`;
 
-            // Статус бар
             const sb = document.getElementById('ui-status-bar'); sb.innerHTML = '';
             
-            // 1. Надетые предметы
             game.equipped.acc.forEach(accId => {
                 let item = DB.acc.find(a => a.id === accId);
                 let tKey = (item.type === 'air') ? 'bulb' : (item.type==='weight'?'plug':(item.type==='water'?'enema':'electro'));
@@ -660,7 +710,6 @@
                 sb.innerHTML += html;
             });
 
-            // 2. Активные Дебаффы
             let types = ['bulb', 'plug', 'enema', 'electro'];
             types.forEach(tKey => {
                 if(Date.now() < game.activeDebuffs[tKey]) {
@@ -677,7 +726,6 @@
             document.getElementById('mute-btn').innerText = `Голос Госпожи: ${game.settings.muteMistress ? "ВЫКЛ" : "ВКЛ"}`;
         }
 
-        // --- ДЕТАЛИ ---
         function openStatusDetails() {
             openModal('status-modal');
             const tbody = document.getElementById('status-table-body'); tbody.innerHTML = '';
@@ -694,7 +742,6 @@
                 addRow(tbody, item.name, desc, 'plus');
             });
 
-            // Показываем дебаффы в таблице
             let types = ['bulb', 'plug', 'enema', 'electro'];
             types.forEach(tKey => {
                 if(Date.now() < game.activeDebuffs[tKey]) {
@@ -709,7 +756,52 @@
             tbody.innerHTML += `<tr><td>${name}</td><td style="color:${color}">${effect}</td></tr>`;
         }
 
-        // --- ИНВЕНТАРЬ ---
+        function openMistressMenu() {
+            openModal('mistress-menu-modal');
+            let mist = DB.mistresses.find(m => m.id === game.equipped.mistress);
+            document.getElementById('m-menu-img').style.backgroundImage = `url('${mist.img}')`;
+            document.getElementById('m-menu-name').innerText = mist.name;
+        }
+        function openRoulette() { openModal('roulette-modal'); }
+        function startDialogue(nodeId) {
+            let mist = DB.mistresses.find(m => m.id === game.equipped.mistress);
+            if(nodeId === 'start') nodeId = mist.dialogueRoot;
+            openModal('dialogue-modal');
+            let node = DB.dialogues[nodeId];
+            if(!node) { closeModals(); return; }
+            if(node.action) node.action(game);
+            document.getElementById('dia-text').innerText = node.text;
+            const opts = document.getElementById('dia-options'); opts.innerHTML = '';
+            node.options.forEach(opt => {
+                let d = document.createElement('div'); d.className = 'd-opt'; d.innerText = opt.t;
+                d.onclick = () => { if(opt.next === 'close') { closeModals(); updateUI(); } else startDialogue(opt.next); };
+                opts.appendChild(d);
+            });
+        }
+        function toggleMute() { game.settings.muteMistress = !game.settings.muteMistress; updateUI(); }
+
+        function playRoulette() {
+            if(game.score < 50) { document.getElementById('roulette-result').innerText = "Мало очков!"; return; }
+            game.score -= 50; updateUI();
+            document.getElementById('spin-btn').disabled = true;
+            document.getElementById('roulette-result').innerText = "Крутим...";
+            setTimeout(() => {
+                let r = Math.floor(Math.random() * 6);
+                let txt = "";
+                switch(r) {
+                    case 0: game.score = Math.max(0, game.score-100); txt = "-100 очков!"; break;
+                    case 1: game.score += 100; txt = "+100 очков!"; break;
+                    case 2: game.staminaLocked = true; game.staminaLockEnd = Date.now()+300000; txt = "Отдых 5 мин!"; break;
+                    case 3: game.infiniteStaminaEnd = Date.now()+300000; game.stamina=game.maxStamina; txt = "Бесконечная стамина!"; break;
+                    case 4: game.scoreMultVal = 5; game.scoreMultEnd = Date.now()+300000; txt = "x5 Доход (5м)!"; break;
+                    case 5: game.cursedClicks = 100; txt = "100 пустых кликов!"; break;
+                }
+                document.getElementById('roulette-result').innerText = txt;
+                document.getElementById('spin-btn').disabled = false;
+                updateUI();
+            }, 1000);
+        }
+
         function showPreview(mode, item, tab, owned) {
             let p = document.getElementById(mode+'-preview'); p.style.display = 'flex';
             document.getElementById(mode+'-p-title').innerText = item.name;
@@ -744,7 +836,6 @@
                     btn.innerText = equipped ? "Надето" : "Надеть"; btn.disabled = equipped;
                     btn.onclick = () => { game.equipped.belt = item.id; renderInventory(tab); updateUI(); };
                 } else {
-                    // Проверка дебаффа перед надеванием
                     let tKey = (item.type === 'air') ? 'bulb' : (item.type==='weight'?'plug':(item.type==='water'?'enema':'electro'));
                     let isDebuffed = Date.now() < game.activeDebuffs[tKey];
 
@@ -777,7 +868,6 @@
             }
         }
 
-        // --- ОСТАЛЬНЫЕ ФУНКЦИИ БЕЗ ИЗМЕНЕНИЙ ---
         function renderShop(tab) {
             const c = document.getElementById('shop-container'); c.innerHTML = '';
             document.getElementById('shop-preview').style.display = 'none';
@@ -788,7 +878,7 @@
                 else if(tab==='acc') owned = game.inventory.acc.includes(item.id);
                 else owned = game.inventory.themes.includes(item.id);
                 let el = document.createElement('div'); el.className = `item-card ${owned?'owned':''}`;
-                el.innerHTML = `<div class="item-img" style="background-image:url('${item.img}')"></div><div>${item.name}</div><div style="font-size:10px;color:#d4af37">${item.price}</div>`;
+                el.innerHTML = `<div class="item-img" style="background-image:url('${item.img}')"></div><div>${item.name}</div><div class="item-lvl-tag">${item.price}</div>`;
                 el.onclick = () => {
                     document.querySelectorAll('.item-card').forEach(x => x.classList.remove('selected'));
                     el.classList.add('selected'); showPreview('shop', item, tab, owned);
@@ -820,14 +910,24 @@
                 c.appendChild(el);
             });
         }
+
         function openModal(id) { closeModals(); document.getElementById(id).style.display = 'flex'; }
         function closeModals() { document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); }
         function cheatAdd() { game.score += 5000; updateUI(); }
         function hasAccType(t) { return game.equipped.acc.some(id => DB.acc.find(a => a.id === id).type === t); }
+        
         function spawnText(txt, x, y, c) {
-            let el = document.createElement('div'); el.className = 'floater'; el.innerText = txt; el.style.left = x+'px'; el.style.top = y+'px'; el.style.color = c;
-            document.body.appendChild(el); setTimeout(() => el.remove(), 1000);
+            let el = document.createElement('div'); 
+            el.className = 'floater'; 
+            el.innerText = txt; 
+            // Корректировка, чтобы текст был по центру пальца/мыши
+            el.style.left = (x - 20) + 'px'; 
+            el.style.top = (y - 40) + 'px'; 
+            el.style.color = c;
+            document.body.appendChild(el); 
+            setTimeout(() => el.remove(), 1000);
         }
+        
         function checkAchievements() {
             DB.achievements.forEach(ach => {
                 if(!game.achieved.includes(ach.id) && ach.check(game)) {
@@ -847,7 +947,6 @@
         }
         function renderLevelMenu() {
             document.getElementById('lvl-val').innerText = game.level;
-            document.getElementById('lvl-price').innerText = Math.floor(300 * Math.pow(1.3, game.level - 1));
             const c = document.getElementById('mistress-list-container'); c.innerHTML = '';
             DB.mistresses.forEach(m => {
                 let locked = game.level < m.reqLvl;
@@ -864,50 +963,6 @@
         function buyLevel() {
             let cost = Math.floor(300 * Math.pow(1.3, game.level - 1));
             if(game.score >= cost) { game.score -= cost; game.level++; game.maxStamina += 20; game.stamina = game.maxStamina; renderLevelMenu(); updateUI(); }
-        }
-        function openMistressMenu() {
-            openModal('mistress-menu-modal');
-            let mist = DB.mistresses.find(m => m.id === game.equipped.mistress);
-            document.getElementById('m-menu-img').style.backgroundImage = `url('${mist.img}')`;
-            document.getElementById('m-menu-name').innerText = mist.name;
-        }
-        function openRoulette() { openModal('roulette-modal'); }
-        function startDialogue(nodeId) {
-            let mist = DB.mistresses.find(m => m.id === game.equipped.mistress);
-            if(nodeId === 'start') nodeId = mist.dialogueRoot;
-            openModal('dialogue-modal');
-            let node = DB.dialogues[nodeId];
-            if(!node) { closeModals(); return; }
-            if(node.action) node.action(game);
-            document.getElementById('dia-text').innerText = node.text;
-            const opts = document.getElementById('dia-options'); opts.innerHTML = '';
-            node.options.forEach(opt => {
-                let d = document.createElement('div'); d.className = 'd-opt'; d.innerText = opt.t;
-                d.onclick = () => { if(opt.next === 'close') { closeModals(); updateUI(); } else startDialogue(opt.next); };
-                opts.appendChild(d);
-            });
-        }
-        function toggleMute() { game.settings.muteMistress = !game.settings.muteMistress; updateUI(); }
-        function playRoulette() {
-            if(game.score < 50) { document.getElementById('roulette-result').innerText = "Мало очков!"; return; }
-            game.score -= 50; updateUI();
-            document.getElementById('spin-btn').disabled = true;
-            document.getElementById('roulette-result').innerText = "Крутим...";
-            setTimeout(() => {
-                let r = Math.floor(Math.random() * 6);
-                let txt = "";
-                switch(r) {
-                    case 0: game.score = Math.max(0, game.score-100); txt = "-100 очков!"; break;
-                    case 1: game.score += 100; txt = "+100 очков!"; break;
-                    case 2: game.staminaLocked = true; game.staminaLockEnd = Date.now()+300000; txt = "Отдых 5 мин!"; break;
-                    case 3: game.infiniteStaminaEnd = Date.now()+300000; game.stamina=game.maxStamina; txt = "Бесконечная стамина!"; break;
-                    case 4: game.scoreMultVal = 5; game.scoreMultEnd = Date.now()+300000; txt = "x5 Доход (5м)!"; break;
-                    case 5: game.cursedClicks = 100; txt = "100 пустых кликов!"; break;
-                }
-                document.getElementById('roulette-result').innerText = txt;
-                document.getElementById('spin-btn').disabled = false;
-                updateUI();
-            }, 1000);
         }
         function renderContracts() {
             const l = document.getElementById('contract-list'); l.innerHTML = '';
