@@ -3,483 +3,924 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Chastity Clicker v0.3</title>
+    <title>Chastity RPG v3.6 Hardcore</title>
     <style>
         /* --- СТИЛИ (CSS) --- */
         body {
-            background-color: #1e1e1e;
-            color: white;
-            font-family: Arial, sans-serif;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-            overflow: hidden;
-            user-select: none;
+            background-color: #1e1e1e; color: white; font-family: 'Segoe UI', sans-serif;
+            margin: 0; height: 100vh; overflow: hidden; display: flex; flex-direction: column;
+            user-select: none; -webkit-user-select: none;
+            background-size: cover; background-position: center; transition: background 0.5s;
         }
 
-        /* Верхняя панель */
-        .header {
-            width: 100%;
-            padding: 15px 0;
-            text-align: center;
-            background: #2b2b2b;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.5);
-            z-index: 10;
+        /* ЧИТ КНОПКА */
+        .cheat-btn { position: absolute; top: 160px; left: 10px; background: rgba(0,0,0,0.5); border: 1px dashed #555; font-size: 10px; color: #555; padding: 5px; z-index: 999; cursor: pointer; }
+
+        /* ВЕРХНЯЯ ПАНЕЛЬ */
+        .top-bar {
+            background: rgba(0,0,0,0.95); padding: 8px 15px; border-bottom: 2px solid #d4af37;
+            display: flex; flex-direction: column; gap: 5px; z-index: 10;
         }
+        .res-row { display: flex; justify-content: space-between; align-items: flex-start; }
+        
+        .score-box { text-align: right; display: flex; flex-direction: column; align-items: flex-end; }
+        .score { font-size: 26px; color: #d4af37; font-weight: bold; text-shadow: 0 0 5px black; line-height: 1; margin-bottom: 2px;}
+        .stat-row { font-size: 11px; font-weight: bold; display: flex; align-items: center; gap: 5px; }
+        .passive-text { color: #00ff00; }
+        .click-text { color: #00ffff; }
 
-        .score-container {
-            font-size: 24px;
-            font-weight: bold;
-            color: #d4af37;
-        }
-
-        .sub-text {
-            font-size: 12px;
-            color: #aaa;
-            margin-top: 5px;
-        }
-
-        /* ЭКРАНЫ */
-        .screen {
-            flex-grow: 1;
-            width: 100%;
-            display: none;
-            flex-direction: column;
-            align-items: center;
-            overflow-y: auto;
-            padding-bottom: 80px;
-        }
-
-        .screen.active {
-            display: flex;
-        }
-
-        /* ИГРА */
-        .game-content {
-            flex-grow: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            width: 100%;
-        }
-
-        #click-btn {
-            width: 250px;
-            height: 250px;
-            background-color: #333;
-            border-radius: 50%;
-            border: 4px solid #d4af37;
-            box-shadow: 0 0 20px rgba(212, 175, 55, 0.2);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            cursor: pointer;
-            transition: transform 0.1s;
-            position: relative;
-            background-size: cover;
-            background-position: center;
-            background-image: url('belt.png'); background-color: transparent; 
-        }
-
-        #click-btn:active {
-            transform: scale(0.95);
-        }
-
-        .stamina-container {
-            width: 80%;
-            height: 15px;
-            background-color: #333;
-            border-radius: 10px;
-            margin-top: 30px;
-            overflow: hidden;
-            border: 1px solid #555;
-        }
-
-        .stamina-bar {
-            height: 100%;
-            width: 100%;
-            background: linear-gradient(90deg, #ff8c00, #ff4500);
-            transition: width 0.1s linear;
-        }
-
-        /* МАГАЗИН */
-        .shop-item {
-            background-color: #2b2b2b;
-            width: 90%;
-            margin-top: 15px;
-            padding: 15px;
-            border-radius: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-left: 4px solid #ff8c00;
-        }
-
-        .item-info h4 { margin: 0; font-size: 16px; }
-        .item-info p { margin: 5px 0 0; font-size: 12px; color: #aaa; }
-
-        .buy-btn {
-            background-color: #444;
-            color: white;
-            border: 1px solid #d4af37;
-            padding: 8px 15px;
-            border-radius: 5px;
-            cursor: pointer;
-            font-weight: bold;
-        }
-        .buy-btn:active { background-color: #d4af37; color: black; }
-
-        /* ЗАДАНИЯ / КОНТРАКТЫ */
-        .contract-card {
-            background: #2b2b2b;
-            width: 85%;
-            margin-top: 20px;
-            padding: 20px;
-            border-radius: 15px;
-            text-align: center;
-            border: 1px solid #444;
-        }
-
-        .timer-display {
-            font-size: 40px;
-            font-weight: bold;
-            color: #d4af37;
-            margin: 20px 0;
-            font-family: monospace;
-        }
-
-        .action-btn {
-            background: linear-gradient(45deg, #d4af37, #b8860b);
-            border: none;
-            color: black;
-            font-weight: bold;
-            padding: 15px 30px;
-            font-size: 18px;
-            border-radius: 30px;
-            cursor: pointer;
-            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
-            transition: transform 0.2s;
+        .lvl-badge { background: #333; border: 1px solid #d4af37; color: white; padding: 5px 12px; border-radius: 15px; font-size: 13px; cursor: pointer; align-self: center; font-weight: bold;}
+        
+        /* СТАТУС БАР */
+        .status-bar { display: flex; gap: 8px; overflow-x: auto; padding: 5px 0; min-height: 45px; align-items: center; cursor: pointer; }
+        
+        .status-icon { 
+            width: 38px; height: 38px; background: #333; border-radius: 5px; border: 1px solid #777; 
+            display: flex; justify-content: center; align-items: center; background-size: cover; 
+            position: relative; flex-shrink: 0; overflow: hidden; box-shadow: 0 0 5px rgba(0,0,0,0.5);
         }
         
-        .action-btn:active { transform: scale(0.95); }
-        .action-btn:disabled { background: #555; color: #888; box-shadow: none; cursor: not-allowed; }
+        /* Иконка Дебаффа */
+        .status-icon.debuff-icon { border-color: red; background-color: #200; animation: pulseRed 2s infinite; }
+        .debuff-symbol { font-size: 20px; }
 
-        .status-text {
-            color: #ff4500;
-            font-weight: bold;
-            margin-bottom: 10px;
+        /* Мини-полоска усталости */
+        .fatigue-bar {
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 4px; background: #222;
         }
+        .fatigue-fill { height: 100%; background: #00ff00; width: 0%; transition: width 0.5s; }
+        .fatigue-fill.danger { background: red; }
+        
+        .status-timer { position: absolute; top: 0; right: 0; font-size: 9px; padding: 1px 3px; background: rgba(0,0,0,0.8); color: #fff; line-height: 1;}
+
+        /* ИГРОВАЯ ЗОНА */
+        .game-area { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; position: relative; }
+        
+        /* ГОСПОЖА */
+        .mistress-container { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 5; display: flex; flex-direction: column; align-items: center; }
+        .mistress-avatar {
+            width: 220px; height: 220px;
+            border-radius: 50%; border: 4px solid #d4af37; background: #222; 
+            background-size: cover; cursor: pointer; box-shadow: 0 0 25px rgba(0,0,0,0.8);
+            transition: transform 0.2s; position: relative;
+        }
+        .mistress-avatar:active { transform: scale(0.98); }
+        .mistress-name { background: rgba(0,0,0,0.7); padding: 2px 10px; border-radius: 10px; margin-top: -15px; font-size: 12px; border: 1px solid #d4af37; z-index: 6; }
+        
+        .speech-bubble {
+            position: absolute; top: 20px; right: -130px; width: 120px; background: white; color: black;
+            padding: 10px; border-radius: 15px; font-size: 11px; text-align: center;
+            display: none; box-shadow: 0 5px 15px rgba(0,0,0,0.5); z-index: 7; font-weight: bold;
+        }
+        .speech-bubble::after { content: ''; position: absolute; left: -8px; top: 15px; border-width: 8px 8px 8px 0; border-style: solid; border-color: transparent white transparent transparent; }
+
+        /* ШКАЛЫ */
+        .force-meter-v {
+            position: absolute; right: 15px; top: 30%; height: 200px; width: 20px; 
+            background: #222; border: 2px solid #555; border-radius: 10px; 
+            display: none; flex-direction: column-reverse; overflow: hidden; z-index: 20;
+            box-shadow: 0 0 10px white;
+        }
+        .force-fill-v { width: 100%; height: 0%; background: linear-gradient(0deg, yellow, red); transition: height 0.1s; }
+
+        .belt-container { position: relative; width: 260px; height: 260px; display: flex; justify-content: center; align-items: center; margin-top: 200px; z-index: 2;}
+        .belt-img { 
+            width: 100%; height: 100%; background-size: contain; background-repeat: no-repeat; background-position: center;
+            filter: drop-shadow(0 0 10px rgba(0,0,0,0.5)); transition: transform 0.1s;
+        }
+        .belt-img:active { transform: scale(0.95); }
+
+        .stamina-wrapper { width: 80%; margin-top: 20px; position: relative; z-index: 2; }
+        .stamina-bar { width: 100%; height: 25px; background: #222; border: 1px solid #555; border-radius: 10px; overflow: hidden; position: relative;}
+        .st-fill { height: 100%; width: 100%; background: #00ff00; transition: width 0.2s; }
+        .st-fill.exhausted { background: #555; }
+        .st-fill.infinite { background: #00ffff; box-shadow: 0 0 10px #00ffff; }
+        .st-overlay-text { position: absolute; width: 100%; top: 0; text-align: center; font-size: 12px; line-height: 25px; color: #fff; text-shadow: 0 0 2px black; font-weight: bold; }
+
+        #contract-ui { display:none; width: 80%; margin-top:10px; background:rgba(0,0,0,0.8); padding:10px; border-radius:10px; border: 1px solid #d4af37; text-align: center; z-index: 2; }
 
         /* МЕНЮ */
-        .menu {
-            width: 100%;
-            height: 70px;
-            background: #2b2b2b;
-            display: flex;
-            justify-content: space-around;
-            align-items: center;
-            position: fixed;
-            bottom: 0;
-            border-top: 1px solid #444;
+        .nav-menu {
+            height: 60px; background: #111; border-top: 1px solid #333; display: flex; justify-content: space-around; align-items: center; z-index: 50;
         }
-        .menu-btn {
-            background: none; border: none; color: #666; font-size: 12px;
-            display: flex; flex-direction: column; align-items: center; width: 25%;
-        }
-        .menu-btn span { font-size: 20px; margin-bottom: 3px; }
-        .menu-btn.active { color: #d4af37; }
+        .nav-btn { background: none; border: none; color: #666; font-size: 24px; display: flex; flex-direction: column; align-items: center; width: 20%; }
+        .nav-btn span { font-size: 10px; margin-top: 2px; }
+        .nav-btn.active { color: #d4af37; }
 
-        /* АНИМАЦИИ */
-        .floating-text {
-            position: absolute;
-            color: #d4af37;
-            font-weight: bold;
-            font-size: 24px;
-            pointer-events: none;
-            animation: floatUp 0.8s ease-out forwards;
-            z-index: 100;
+        /* МОДАЛКИ */
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95);
+            z-index: 100; display: none; flex-direction: column; align-items: center; justify-content: center;
         }
-        @keyframes floatUp {
-            0% { transform: translateY(0) scale(1); opacity: 1; }
-            100% { transform: translateY(-80px) scale(1.2); opacity: 0; }
+        .modal-content {
+            width: 85%; background: #2b2b2b; border: 2px solid #d4af37; border-radius: 15px;
+            max-height: 90%; overflow-y: auto; padding: 15px; text-align: center; position: relative;
         }
+        .close-btn { position: absolute; top: 10px; right: 15px; font-size: 28px; color: #888; cursor: pointer; }
+        
+        .status-table { width: 100%; text-align: left; border-collapse: collapse; margin-top: 10px; }
+        .status-table th { color: #aaa; font-size: 10px; border-bottom: 1px solid #555; padding: 5px; }
+        .status-table td { padding: 8px 5px; border-bottom: 1px solid #333; font-size: 13px; }
+        
+        .shop-grid { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 10px; }
+        .item-card {
+            width: 80px; background: #1a1a1a; border: 1px solid #444; border-radius: 8px; padding: 5px;
+            display: flex; flex-direction: column; align-items: center; cursor: pointer; position: relative;
+        }
+        .item-card.selected { border-color: #00ffff; box-shadow: 0 0 5px #00ffff; }
+        .item-card.owned { border-color: #00ff00; }
+        .item-card.equipped { border-color: #d4af37; box-shadow: 0 0 8px #d4af37; }
+        .item-img { width: 60px; height: 60px; background: #333; margin-bottom: 5px; background-size: cover; border-radius: 5px;}
+        .item-lvl-tag { position: absolute; top: 2px; right: 2px; background: gold; color: black; font-size: 10px; padding: 1px 3px; border-radius: 3px; font-weight: bold; }
+
+        .item-preview-panel {
+            margin-top: 15px; padding: 10px; background: #222; border: 1px solid #555; border-radius: 8px;
+            display: none; flex-direction: column; align-items: center;
+        }
+        .item-preview-title { color: #d4af37; font-weight: bold; margin-bottom: 5px; }
+        .item-preview-desc { font-size: 12px; color: #ccc; margin-bottom: 10px; width: 100%; text-align: left; }
+        .item-preview-price { color: #00ff00; font-weight: bold; margin-bottom: 5px; }
+
+        .big-btn {
+            background: linear-gradient(45deg, #d4af37, #b8860b); border: none; color: black; font-weight: bold;
+            padding: 12px; border-radius: 25px; width: 100%; margin-top: 10px; font-size: 14px; cursor: pointer;
+        }
+        .big-btn.pink { background: linear-gradient(45deg, #ff69b4, #c71585); color: white; }
+        .big-btn.blue { background: linear-gradient(45deg, #1e90ff, #00bfff); color: white; }
+        .big-btn:disabled { background: #444; color: #888; cursor: not-allowed; }
+        
+        .section-title { width:100%; border-bottom:1px solid #555; color:#aaa; margin:10px 0; font-size:12px; text-align:left; }
+
+        .dialogue-box { background: #222; padding: 15px; border-radius: 10px; border: 1px solid #555; text-align: left; }
+        .d-text { font-size: 14px; margin-bottom: 15px; line-height: 1.4; }
+        .d-opt { background: #333; border: 1px solid #444; color: #ddd; padding: 10px; margin-bottom: 8px; border-radius: 5px; cursor: pointer; font-size: 13px; }
+        .d-opt:hover { border-color: #d4af37; color: white; background: #444; }
+
+        .toast {
+            position: fixed; top: 120px; left: 50%; transform: translateX(-50%);
+            background: rgba(255, 215, 0, 0.9); color: black; padding: 10px 20px;
+            border-radius: 20px; font-weight: bold; z-index: 200; display: none;
+            box-shadow: 0 0 15px gold; text-align: center; width: 80%;
+        }
+        .floater { position: absolute; font-weight: bold; pointer-events: none; animation: floatUp 1s forwards; text-shadow: 0 0 3px black; z-index: 99;}
+        @keyframes floatUp { to { transform: translateY(-50px); opacity: 0; } }
+        @keyframes pulseRed { 0% { box-shadow: 0 0 0 red; } 50% { box-shadow: 0 0 10px red; } 100% { box-shadow: 0 0 0 red; } }
     </style>
 </head>
 <body>
 
-    <div class="header">
-        <div class="score-container"><span id="score">0</span> 💎</div>
-        <div class="sub-text">Сила клика: <span id="click-power-display">1</span></div>
-    </div>
+    <button class="cheat-btn" onclick="cheatAdd()">+5000 💎</button>
+    <div id="toast" class="toast"></div>
 
-    <div id="game-screen" class="screen active">
-        <div class="game-content">
-            <div id="click-btn">
-                <span style="font-size: 40px;">🔒</span> 
+    <div class="top-bar">
+        <div class="res-row">
+            <div class="lvl-badge" onclick="openModal('level-modal'); renderLevelMenu();">⭐ Lvl <span id="ui-level">1</span></div>
+            <div class="score-box">
+                <div class="score"><span id="ui-score">0</span> 💎</div>
+                <div class="stat-row passive-text">
+                    <span>🟢</span> <span id="ui-passive">+0/сек</span>
+                </div>
+                <div class="stat-row click-text">
+                    <span>⚡</span> <span id="ui-click">+1/клик</span>
+                </div>
             </div>
-            <div class="stamina-container">
-                <div class="stamina-bar" id="stamina-bar"></div>
-            </div>
-            <div style="margin-top: 5px; color: #aaa; font-size: 12px;">Выносливость</div>
+        </div>
+        <div class="status-bar" id="ui-status-bar" onclick="openStatusDetails()">
+            <div style="font-size:10px; color:#666;">Нажми для деталей...</div>
         </div>
     </div>
 
-    <div id="shop-screen" class="screen">
-        <div style="margin-top: 10px; color: #aaa;">Улучшения</div>
-        <div class="shop-item">
-            <div class="item-info">
-                <h4>Покорность</h4>
-                <p>+1 к силе клика</p>
-            </div>
-            <button class="buy-btn" onclick="buyUpgrade('click')">
-                Цена: <span id="price-click">100</span>
-            </button>
+    <div class="game-area" id="main-screen">
+        <div class="mistress-container">
+            <div class="speech-bubble" id="mistress-bubble">Привет!</div>
+            <div class="mistress-avatar" id="mistress-icon" onclick="openMistressMenu()" style="background-image: url('mistress_default.png');"></div>
+            <div class="mistress-name" id="mistress-name-tag">Новичок</div>
         </div>
-        <div class="shop-item">
-            <div class="item-info">
-                <h4>Дыхательные практики</h4>
-                <p>Выносливость восстанавливается быстрее</p>
-            </div>
-            <button class="buy-btn" onclick="buyUpgrade('stamina')">
-                Цена: <span id="price-stamina">200</span>
-            </button>
-        </div>
-    </div>
-
-    <div id="tasks-screen" class="screen">
-        <div style="margin-top: 20px; color: #aaa;">Текущий контракт</div>
         
-        <div class="contract-card">
-            <div id="contract-status" class="status-text">СВОБОДЕН</div>
-            <div id="contract-desc">Нажми кнопку, чтобы начать случайное испытание воздержания.</div>
-            
-            <div id="timer-display" class="timer-display">00:00:00</div>
-            
-            <button id="contract-btn" class="action-btn" onclick="handleContract()">Начать</button>
+        <div class="force-meter-v" id="force-bar">
+            <div class="force-fill-v" id="force-fill"></div>
         </div>
 
-        <div style="margin-top: 20px; padding: 20px; color: #777; text-align: center; font-size: 12px;">
-            <p>ℹ️ Таймер работает даже при закрытом приложении.</p>
+        <div class="belt-container" id="belt-zone">
+            <div class="belt-img" id="belt-visual" style="background-image: url('belt0.png');"></div>
+        </div>
+
+        <div class="stamina-wrapper">
+            <div class="stamina-bar">
+                <div class="st-fill" id="stamina-fill" style="width: 100%;"></div>
+                <div class="st-overlay-text" id="st-text">100 / 100</div>
+            </div>
+        </div>
+        
+        <div id="contract-ui">
+            <div style="font-size:12px; color:#aaa; font-weight:bold;">🔥 АКТИВНЫЙ КОНТРАКТ 🔥</div>
+            <div id="contract-timer" style="font-size:20px; color:#d4af37; font-weight:bold; margin-top: 5px;">00:00:00</div>
+            <div style="font-size:10px; color:#00ff00;">Кликай и выполняй задания!</div>
         </div>
     </div>
 
-    <div class="menu">
-        <button class="menu-btn active" onclick="switchScreen('game-screen', this)"><span>🔒</span>Главная</button>
-        <button class="menu-btn" onclick="switchScreen('shop-screen', this)"><span>🛒</span>Магазин</button>
-        <button class="menu-btn" onclick="switchScreen('tasks-screen', this)"><span>📜</span>Задания</button>
+    <div id="status-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModals()">×</span>
+            <h3>Подробный отчет</h3>
+            <table class="status-table">
+                <thead><tr><th>Источник</th><th>Эффект</th></tr></thead>
+                <tbody id="status-table-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="mistress-menu-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModals()">×</span>
+            <div id="m-menu-img" style="width:100px; height:100px; border-radius:50%; background-size:cover; margin:0 auto; border:2px solid #d4af37;"></div>
+            <h3 id="m-menu-name" style="margin-bottom:5px;">Госпожа</h3>
+            <p style="font-size:12px; color:#aaa; margin-bottom:20px;">Чего желаешь?</p>
+            <button class="big-btn blue" onclick="startDialogue('start')">💬 Поговорить</button>
+            <button class="big-btn pink" onclick="openRoulette()">🎲 Рулетка (50💎)</button>
+        </div>
+    </div>
+
+    <div id="dialogue-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModals()">×</span>
+            <div class="dialogue-box">
+                <div id="dia-text" class="d-text">...</div>
+                <div id="dia-options"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="roulette-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModals()">×</span>
+            <h3>Рулетка Удачи</h3>
+            <p>Цена: 50 💎</p>
+            <button id="spin-btn" class="big-btn pink" onclick="playRoulette()">Крутить!</button>
+            <div id="roulette-result" style="margin-top:20px; font-weight:bold; color:gold; min-height:40px;"></div>
+        </div>
+    </div>
+
+    <div id="shop-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModals()">×</span>
+            <h3>Магазин</h3>
+            <div style="display:flex; justify-content:space-around; margin-bottom:10px;">
+                <button class="lvl-badge" onclick="renderShop('belts')">Пояса</button>
+                <button class="lvl-badge" onclick="renderShop('acc')">Предметы</button>
+                <button class="lvl-badge" onclick="renderShop('themes')">Фоны</button>
+            </div>
+            <div class="shop-grid" id="shop-container"></div>
+            <div id="shop-preview" class="item-preview-panel">
+                <div id="shop-p-title" class="item-preview-title">Название</div>
+                <div id="shop-p-desc" class="item-preview-desc">Описание</div>
+                <div id="shop-p-price" class="item-preview-price">Цена: 0</div>
+                <button id="shop-buy-btn" class="big-btn">Купить</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="profile-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModals()">×</span>
+            <h3>Профиль</h3>
+            <div style="display:flex; justify-content:center; gap:10px; margin-bottom:10px;">
+                <button class="lvl-badge" onclick="renderInventory('belts')">Пояса</button>
+                <button class="lvl-badge" onclick="renderInventory('acc')">Аксессуары</button>
+            </div>
+            <div class="shop-grid" id="inventory-container"></div>
+            
+            <div id="inv-preview" class="item-preview-panel">
+                <div id="inv-p-title" class="item-preview-title">Название</div>
+                <div id="inv-p-desc" class="item-preview-desc">Описание</div>
+                <button id="inv-equip-btn" class="big-btn">Надеть</button>
+                <button id="inv-upg-btn" class="big-btn blue" style="display:none; margin-top:5px;">Улучшить</button>
+            </div>
+
+            <div class="section-title" style="margin-top:20px;">НАСТРОЙКИ</div>
+            <button id="mute-btn" class="big-btn" style="padding:10px; font-size:12px; background:#444;" onclick="toggleMute()">Голос Госпожи: ВКЛ</button>
+            
+            <div class="section-title" style="margin-top:20px;">ДОСТИЖЕНИЯ</div>
+            <div id="ach-list" style="max-height: 200px; overflow-y: auto;"></div>
+        </div>
+    </div>
+
+    <div id="level-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModals()">×</span>
+            <h3>Уровень</h3>
+            <div style="background:#222; padding:10px; border-radius:10px; border:1px solid #444; margin-bottom:20px;">
+                <p>Текущий уровень: <span id="lvl-val" style="color:#d4af37; font-weight:bold;">1</span></p>
+                <button class="big-btn" onclick="buyLevel()">Повысить (<span id="lvl-price">0</span>💎)</button>
+            </div>
+            <div class="section-title">ВЫБОР ГОСПОЖИ</div>
+            <div id="mistress-list-container"></div>
+        </div>
+    </div>
+
+    <div id="tasks-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModals()">×</span>
+            <h3>Контракты</h3>
+            <div id="contract-list"></div>
+        </div>
+    </div>
+
+    <div class="nav-menu">
+        <button class="nav-btn active" onclick="closeModals()">🔓<span>Игра</span></button>
+        <button class="nav-btn" onclick="openModal('shop-modal'); renderShop('belts');">🛒<span>Магазин</span></button>
+        <button class="nav-btn" onclick="openModal('level-modal'); renderLevelMenu();">⭐<span>Уровень</span></button>
+        <button class="nav-btn" onclick="openModal('profile-modal'); renderInventory('belts'); renderAchievements();">👤<span>Профиль</span></button>
+        <button class="nav-btn" onclick="openModal('tasks-modal'); renderContracts();">📜<span>Задания</span></button>
     </div>
 
     <script>
-        // --- ДАННЫЕ ИГРЫ ---
-        let gameData = {
-            score: 0,
-            clickPower: 1,
-            stamina: 100,
-            maxStamina: 100,
-            staminaRegen: 1,
-            priceClick: 100,
-            priceStamina: 200,
-            
-            // Данные контракта
-            contractActive: false,
-            contractEndTime: 0, // Время окончания в миллисекундах (timestamp)
-            contractReward: 0
+        // --- ДАННЫЕ (DB) ---
+        const DB = {
+            belts: [
+                { id: 0, name: "Веревка", price: 0, power: 1, img: "belt0.png", desc: "База: +1 к клику." },
+                { id: 1, name: "Кожа", price: 500, power: 2, img: "belt1.png", desc: "База: +2 к клику." },
+                { id: 2, name: "Латекс", price: 1500, power: 3, img: "belt2.png", desc: "База: +3 к клику." },
+                { id: 3, name: "Металл", price: 3000, power: 5, img: "belt3.png", desc: "База: +5 к клику." },
+                { id: 4, name: "Шипы", price: 5000, power: 7, img: "belt4.png", desc: "База: +7 к клику." },
+                { id: 5, name: "Клетка", price: 8000, power: 10, img: "belt5.png", desc: "База: +10 к клику." },
+                { id: 6, name: "Силикон", price: 12000, power: 15, img: "belt6.png", desc: "База: +15 к клику." },
+                { id: 7, name: "Золото", price: 20000, power: 20, img: "belt7.png", desc: "База: +20 к клику." },
+                { id: 8, name: "Кибер", price: 35000, power: 30, img: "belt8.png", desc: "База: +30 к клику." },
+                { id: 9, name: "Алмаз", price: 50000, power: 50, img: "belt9.png", desc: "База: +50 к клику." }
+            ],
+            acc: [
+                { id: 'electro', name: "Стимулятор", price: 2000, type: 'electro', img: "acc_electro.png", base: 5, desc: "+5/сек. Опасно: онемение." },
+                { id: 'bulb', name: "Груша", price: 3000, type: 'air', img: "acc_air.png", base: 10, desc: "+10% Клик. Опасно: усталость." },
+                { id: 'plug', name: "Пробка", price: 5000, type: 'weight', img: "acc_plug.png", base: 30, desc: "+30 Удар. Опасно: растяжение." },
+                { id: 'enema', name: "Клизма", price: 4000, type: 'water', img: "acc_enema.png", base: 10, desc: "+10/сек. Опасно: протечка." }
+            ],
+            themes: [
+                { id: 'default', name: "Темный", price: 0, img: "bg_default.jpg", desc: "Стандартный фон." },
+                { id: 'room', name: "Комната", price: 500, img: "bg_room.jpg", desc: "Уютная комната." }
+            ],
+            mistresses: [
+                { 
+                    id: 'default', name: "Новичок", reqLvl: 1, img: "mistress_default.png", 
+                    desc: "Милая и добрая.",
+                    phrases: ["Ты молодец...", "Мне нравится твоя покорность", "Продолжай", "У тебя хорошо получается"],
+                    debuffPhrases: { bulb: "Ты устал? Отдохни!", plug: "Больно? Прости...", enema: "Ой, беги в ванную!", electro: "Слишком сильно?" },
+                    dialogueRoot: 'start_novice'
+                },
+                { 
+                    id: 'strict', name: "Строгая", reqLvl: 3, img: "mistress_strict.png", 
+                    desc: "+20% к Клику, но -50% пассива.",
+                    phrases: ["Работай!", "Не отвлекайся!", "Ты жалок.", "Я жду результата."],
+                    debuffPhrases: { bulb: "Устал? Слабак.", plug: "Растянулся? Отлично.", enema: "Только попробуй испачкать пол!", electro: "Терпи боль!" },
+                    dialogueRoot: 'start_strict'
+                },
+                { 
+                    id: 'queen', name: "Королева", reqLvl: 5, img: "mistress_queen.png", 
+                    desc: "Удваивает пассивный доход.",
+                    phrases: ["Развлекай меня.", "Ты моя игрушка.", "Поклонись."],
+                    debuffPhrases: { bulb: "Сломался?", plug: "Твои страдания забавляют.", enema: "Фу. Уйди.", electro: "Бесполезная вещь." },
+                    dialogueRoot: 'start_queen'
+                }
+            ],
+            dialogues: {
+                start_novice: { text: "Привет... Тебе не больно?", options: [{ t: "Всё в порядке", next: 'close' }] },
+                start_strict: { text: "Чего встал? Работай!", options: [{ t: "Слушаюсь!", next: 'close' }] },
+                start_queen: { text: "Ты недостоин моего внимания.", options: [{ t: "Уйти", next: 'close' }]}
+            },
+            achievements: [
+                { id: 'first_click', name: "Первый шлепок", desc: "Сделать 1 клик", check: (g) => g.stats.totalClicks >= 1 },
+                { id: 'rich', name: "Богатей", desc: "Накопить 1000 очков", check: (g) => g.score >= 1000 },
+                { id: 'tired', name: "Терпила", desc: "Довести выносливость до 0", check: (g) => g.stats.timesExhausted >= 1 }
+            ]
         };
 
-        // --- ЗАГРУЗКА ---
-        function loadGame() {
-            const savedData = localStorage.getItem('chastityClickerSave');
-            if (savedData) {
-                gameData = { ...gameData, ...JSON.parse(savedData) };
+        // --- СОСТОЯНИЕ (GAME STATE) ---
+        let game = {
+            score: 0, level: 1, stamina: 100, maxStamina: 100,
+            settings: { muteMistress: false },
+            
+            staminaLocked: false, staminaLockEnd: 0,
+            infiniteStaminaEnd: 0, scoreMultEnd: 0, scoreMultVal: 1, cursedClicks: 0, 
+
+            inventory: { belts: [0], acc: [], themes: ['default'] },
+            beltLevels: {}, accLevels: {},
+            
+            equipped: { belt: 0, acc: [], mistress: 'default', theme: 'default' },
+            accFatigue: { bulb: 0, plug: 0, enema: 0, electro: 0 },
+            activeDebuffs: { bulb: 0, plug: 0, enema: 0, electro: 0 },
+
+            activeContract: null, achieved: [],
+            stats: { totalClicks: 0, timesExhausted: 0, contracts: 0 }
+        };
+
+        // --- ЛОГИКА ВВОДА ---
+        const beltZone = document.getElementById('belt-zone');
+        let input = { down: false, startY:0, time:0, holdInt:null, force:0 };
+
+        const handleStart = (y) => {
+            if(game.staminaLocked) return;
+            if(game.stamina <= 0 && Date.now() > game.infiniteStaminaEnd) return;
+            input.down = true; input.startY = y; input.time = Date.now(); input.force = 0;
+            document.getElementById('force-bar').style.display = 'flex';
+            document.getElementById('force-fill').style.height = '0%';
+            input.holdInt = setInterval(() => {
+                input.force++;
+                let pct = (input.force / 10) * 100; if(pct > 100) pct = 100;
+                document.getElementById('force-fill').style.height = pct + '%';
+            }, 100); 
+        };
+
+        const handleEnd = () => {
+            if(!input.down) return;
+            input.down = false; clearInterval(input.holdInt);
+            document.getElementById('force-bar').style.display = 'none';
+            let dur = (Date.now() - input.time) / 1000;
+            let force = Math.min(input.force, 10);
+            if(dur < 0.3) processAction('click'); else if(force >= 3) processAction('hit', force);
+        };
+
+        beltZone.addEventListener('mousedown', e => handleStart(e.clientY));
+        beltZone.addEventListener('touchstart', e => { e.preventDefault(); handleStart(e.touches[0].clientX, e.touches[0].clientY); });
+        window.addEventListener('mouseup', handleEnd);
+        window.addEventListener('touchend', handleEnd);
+
+        // --- ДЕЙСТВИЯ ---
+        function processAction(type, force = 0) {
+            if(game.staminaLocked) return;
+            if(game.cursedClicks > 0) {
+                game.cursedClicks--; spawnText("ПУСТО", window.innerWidth/2, window.innerHeight/2, '#888'); updateUI(); return;
             }
-            updateUI();
-            checkContractStatus(); // Проверяем таймер при запуске
+            if(Date.now() < game.activeDebuffs.electro && type === 'click') {
+                spawnText("ОНЕМЕНИЕ", window.innerWidth/2, window.innerHeight/2, '#888'); return;
+            }
+
+            let vals = calcClickPower(type, force);
+            let gain = vals.gain;
+            let stCost = vals.cost;
+
+            if(Date.now() < game.scoreMultEnd) gain *= game.scoreMultVal;
+            if(Date.now() > game.infiniteStaminaEnd) game.stamina -= stCost;
+            game.score += gain;
+            
+            if(type === 'click') { game.stats.totalClicks++; spawnText("ШЛЕП!", window.innerWidth/2+(Math.random()*40-20), window.innerHeight/2, '#fff'); }
+            else spawnText("УДАР!", window.innerWidth/2, window.innerHeight/2, 'red');
+
+            if(game.stamina <= 0) { game.stamina = 0; activateStaminaLock(); }
+            updateUI(); checkAchievements();
         }
 
-        // --- СОХРАНЕНИЕ ---
-        function saveGame() {
-            localStorage.setItem('chastityClickerSave', JSON.stringify(gameData));
+        // --- РАСЧЕТЫ ---
+        function getBeltPower(id) {
+            let base = DB.belts.find(b=>b.id===id).power;
+            let lvl = game.beltLevels[id] || 1;
+            // Усиленная формула: База + (Уровень-1) * 25% от Базы
+            return Math.floor(base * (1 + (lvl-1)*0.25)); 
         }
-        setInterval(saveGame, 5000);
-
-        // --- UI ЭЛЕМЕНТЫ ---
-        const scoreEl = document.getElementById('score');
-        const clickPowerEl = document.getElementById('click-power-display');
-        const staminaBar = document.getElementById('stamina-bar');
-        const clickBtn = document.getElementById('click-btn');
-        const priceClickEl = document.getElementById('price-click');
-        const priceStaminaEl = document.getElementById('price-stamina');
-
-        // Элементы контракта
-        const contractStatusEl = document.getElementById('contract-status');
-        const contractDescEl = document.getElementById('contract-desc');
-        const timerDisplayEl = document.getElementById('timer-display');
-        const contractBtn = document.getElementById('contract-btn');
-
-        // --- ОБНОВЛЕНИЕ ЭКРАНА ---
-        function updateUI() {
-            scoreEl.innerText = Math.floor(gameData.score);
-            clickPowerEl.innerText = gameData.clickPower;
-            staminaBar.style.width = gameData.stamina + '%';
-            priceClickEl.innerText = gameData.priceClick;
-            priceStaminaEl.innerText = gameData.priceStamina;
+        function getAccEffectVal(id) {
+            let item = DB.acc.find(a=>a.id===id);
+            let lvl = game.accLevels[id] || 1;
+            // +20% эффективности за уровень
+            let val = item.base * (1 + (lvl-1)*0.2);
+            return Math.floor(val);
         }
 
-        // --- КЛИКЕР ---
-        clickBtn.addEventListener('click', (e) => {
-            if (gameData.stamina >= 10) {
-                gameData.score += gameData.clickPower;
-                gameData.stamina -= 10;
-                showFloatingText(e.clientX, e.clientY, '+' + gameData.clickPower);
-                if (navigator.vibrate) navigator.vibrate(50);
-                updateUI();
-            } else {
-                clickBtn.style.borderColor = 'red';
-                setTimeout(() => clickBtn.style.borderColor = '#d4af37', 200);
-            }
-        });
+        function calcPassive() {
+            if(game.staminaLocked) return 0;
+            let passive = 0;
+            let enemaMod = (Date.now() < game.activeDebuffs.enema) ? 0.5 : 1;
 
-        // --- РЕГЕНЕРАЦИЯ ---
-        setInterval(() => {
-            if (gameData.stamina < gameData.maxStamina) {
-                gameData.stamina += gameData.staminaRegen;
-                if (gameData.stamina > gameData.maxStamina) gameData.stamina = gameData.maxStamina;
-                updateUI();
-            }
-        }, 200);
-
-        // --- МАГАЗИН ---
-        function buyUpgrade(type) {
-            if (type === 'click' && gameData.score >= gameData.priceClick) {
-                gameData.score -= gameData.priceClick;
-                gameData.clickPower += 1;
-                gameData.priceClick = Math.floor(gameData.priceClick * 1.5);
-            } else if (type === 'stamina' && gameData.score >= gameData.priceStamina) {
-                gameData.score -= gameData.priceStamina;
-                gameData.staminaRegen += 0.5;
-                gameData.priceStamina = Math.floor(gameData.priceStamina * 1.5);
-            }
-            updateUI();
-            saveGame();
+            if(hasAccType('electro')) passive += getAccEffectVal('electro');
+            if(hasAccType('water')) passive += getAccEffectVal('enema');
+            
+            let mist = DB.mistresses.find(m => m.id === game.equipped.mistress);
+            if(mist.id === 'strict') passive *= 0.5;
+            if(mist.id === 'queen') passive *= 2;
+            if(Date.now() < game.scoreMultEnd) passive *= game.scoreMultVal;
+            
+            return passive * enemaMod;
         }
 
-        // --- ЛОГИКА КОНТРАКТОВ ---
+        function calcClickPower(type = 'click', force = 0) {
+            let gain = getBeltPower(game.equipped.belt);
+            let cost = 2;
+
+            if(type === 'click') {
+                if(hasAccType('air')) {
+                     let bonusPct = getAccEffectVal('bulb'); 
+                     gain *= (1 + bonusPct/100);
+                }
+                // Дебафф Груши: -30%
+                if(Date.now() < game.activeDebuffs.bulb) gain *= 0.7;
+                if(game.equipped.mistress === 'strict') gain *= 1.2;
+            } else { // Hit
+                cost = game.maxStamina * 0.75;
+                gain = force * 5;
+                if(hasAccType('weight')) gain += getAccEffectVal('plug');
+                // Дебафф Пробки: -40%
+                if(Date.now() < game.activeDebuffs.plug) gain *= 0.6;
+            }
+            return { gain: Math.floor(gain), cost: cost };
+        }
+
+        function activateStaminaLock() {
+            if(game.staminaLocked) return;
+            game.staminaLocked = true;
+            if(game.staminaLockEnd <= Date.now()) game.staminaLockEnd = Date.now() + 60000;
+            game.stats.timesExhausted++;
+            spawnText("ОТДЫХ!", window.innerWidth/2, window.innerHeight/2 - 50, 'red');
+        }
+
+        // --- УСТАЛОСТЬ И СНЯТИЕ ПРЕДМЕТОВ ---
+        function tickAccessoryFatigue() {
+            let types = ['bulb', 'plug', 'enema', 'electro'];
+            
+            types.forEach(t => {
+                let accType = (t === 'bulb') ? 'air' : (t==='plug'?'weight':(t==='enema'?'water':'electro'));
+                let accId = game.equipped.acc.find(id => DB.acc.find(a=>a.id===id).type === accType);
+
+                // Если предмет надет
+                if(accId) {
+                    let lvl = game.accLevels[accId] || 1;
+                    // Рост усталости: база 2%, уменьшается с уровнем
+                    let grow = Math.max(0.5, 2 - (lvl-1)*0.2);
+                    game.accFatigue[t] += grow;
+                    
+                    if(game.accFatigue[t] >= 100) {
+                        game.accFatigue[t] = 0;
+                        triggerDebuff(t, accId);
+                    }
+                } else {
+                    // Если снят - остывает
+                    if(Date.now() > game.activeDebuffs[t]) {
+                        game.accFatigue[t] = Math.max(0, game.accFatigue[t] - 5);
+                    }
+                }
+            });
+        }
         
-        // Нажатие кнопки
-        function handleContract() {
-            if (!gameData.contractActive) {
-                startContract();
-            } else {
-                // Если контракт активен, кнопка может служить для завершения
-                checkContractStatus();
-            }
-        }
-
-        function startContract() {
-            // Генерируем случайное время: от 10 секунд до 1 минуты (ДЛЯ ТЕСТА)
-            // В реальной версии можно сделать: Math.floor(Math.random() * 180) + 30 (минут)
-            const minutes = Math.floor(Math.random() * 5) + 1; // 1-5 минут для теста
-            const ms = minutes * 60 * 1000;
+        function triggerDebuff(type, accId) {
+            let duration = 300000; // 5 минут
+            game.activeDebuffs[type] = Date.now() + duration;
             
-            const now = new Date().getTime();
-            gameData.contractEndTime = now + ms;
-            gameData.contractActive = true;
-            gameData.contractReward = minutes * 100; // Награда зависит от времени
+            // СНИМАЕМ ПРЕДМЕТ АВТОМАТИЧЕСКИ
+            game.equipped.acc = game.equipped.acc.filter(id => id !== accId);
 
-            saveGame();
-            updateContractUI();
-        }
+            let m = DB.mistresses.find(x => x.id === game.equipped.mistress);
+            let phrase = m.debuffPhrases[type] || "Осторожнее!";
+            let msg = "";
+            if(type === 'bulb') msg = "ПЕРЕСТАРАЛСЯ (Снято)";
+            if(type === 'plug') msg = "РАСТЯНУЛСЯ (Снято)";
+            if(type === 'enema') msg = "ПРОТЕЧКА (Снято)";
+            if(type === 'electro') msg = "ОНЕМЕНИЕ (Снято)";
 
-        // Проверка статуса таймера (запускается каждую секунду)
-        function checkContractStatus() {
-            if (!gameData.contractActive) {
-                resetContractUI();
-                return;
-            }
-
-            const now = new Date().getTime();
-            const distance = gameData.contractEndTime - now;
-
-            if (distance < 0) {
-                // Таймер вышел!
-                completeContract();
-            } else {
-                // Таймер идет
-                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-
-                timerDisplayEl.innerText = 
-                    (hours < 10 ? "0" + hours : hours) + ":" + 
-                    (minutes < 10 ? "0" + minutes : minutes) + ":" + 
-                    (seconds < 10 ? "0" + seconds : seconds);
-                
-                contractStatusEl.innerText = "⛔ ЗАТОЧЕНИЕ";
-                contractStatusEl.style.color = "red";
-                contractDescEl.innerText = "Жди окончания таймера. Награда: " + gameData.contractReward + " 💎";
-                contractBtn.innerText = "Ждать...";
-                contractBtn.disabled = true;
-            }
-        }
-
-        // Завершение контракта
-        function completeContract() {
-            gameData.score += gameData.contractReward;
-            gameData.contractActive = false;
-            
-            alert("Контракт выполнен! Вы получили " + gameData.contractReward + " очков.");
-            
-            saveGame();
-            resetContractUI();
+            spawnText(msg, window.innerWidth/2, window.innerHeight/2 - 100, 'red');
+            showSpeech(phrase);
+            alert(`ПРЕДМЕТ СНЯТ!\n${msg}\nНаложен штраф на 5 минут.`);
             updateUI();
         }
 
-        function resetContractUI() {
-            timerDisplayEl.innerText = "00:00:00";
-            contractStatusEl.innerText = "СВОБОДЕН";
-            contractStatusEl.style.color = "#ff4500";
-            contractDescEl.innerText = "Нажми кнопку, чтобы начать новый контракт.";
-            contractBtn.innerText = "Начать";
-            contractBtn.disabled = false;
-        }
-
-        // Обновление таймера каждую секунду
-        setInterval(checkContractStatus, 1000);
-
-        // Обновление интерфейса контракта при переключении
-        function updateContractUI() {
-            checkContractStatus();
-        }
-
-
-        // --- НАВИГАЦИЯ ---
-        function switchScreen(screenId, btnElement) {
-            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-            document.getElementById(screenId).classList.add('active');
-            document.querySelectorAll('.menu-btn').forEach(b => b.classList.remove('active'));
-            btnElement.classList.add('active');
+        // --- ГЛАВНЫЙ ЦИКЛ ---
+        let secCounter = 0;
+        setInterval(() => {
+            let now = Date.now();
+            secCounter++;
             
-            if (screenId === 'tasks-screen') {
-                updateContractUI();
+            if(secCounter % 3 === 0) tickAccessoryFatigue();
+
+            if(game.staminaLocked) {
+                if(game.staminaLockEnd - now <= 0) {
+                    game.staminaLocked = false; game.stamina = 20;
+                    spawnText("Готов!", window.innerWidth/2, window.innerHeight/2, '#0f0');
+                }
+            } else {
+                if(game.stamina < game.maxStamina && now > game.infiniteStaminaEnd) game.stamina += 1;
+                if(now < game.infiniteStaminaEnd) game.stamina = game.maxStamina;
+            }
+
+            game.score += calcPassive();
+
+            if(game.activeContract) {
+                if(game.activeContract.end - now <= 0) {
+                    game.score += game.activeContract.reward; game.activeContract = null; game.stats.contracts++;
+                    alert("Контракт выполнен!");
+                }
+            }
+            updateUI();
+        }, 1000);
+
+        setInterval(() => {
+            if(game.settings.muteMistress) return;
+            if(Math.random() > 0.7) { 
+                let m = DB.mistresses.find(x => x.id === game.equipped.mistress);
+                if(m && m.phrases) showSpeech(m.phrases[Math.floor(Math.random() * m.phrases.length)]);
+            }
+        }, 12000);
+
+        function showSpeech(txt) {
+            let b = document.getElementById('mistress-bubble');
+            b.innerText = txt; b.style.display = 'block';
+            setTimeout(() => b.style.display = 'none', 4000);
+        }
+
+        // --- UI ---
+        function updateUI() {
+            document.getElementById('ui-score').innerText = Math.floor(game.score);
+            document.getElementById('ui-level').innerText = game.level;
+            let p = calcPassive(); document.getElementById('ui-passive').innerText = `+${Math.floor(p)}/сек`;
+            let c = calcClickPower('click').gain; document.getElementById('ui-click').innerText = `+${c}/клик`;
+
+            let stPct = (game.stamina / game.maxStamina) * 100; if(stPct<0) stPct=0; if(stPct>100) stPct=100;
+            document.getElementById('stamina-fill').style.width = stPct + "%";
+            document.getElementById('stamina-fill').className = game.staminaLocked ? 'st-fill exhausted' : (Date.now()<game.infiniteStaminaEnd ? 'st-fill infinite' : 'st-fill');
+            document.getElementById('st-text').innerText = game.staminaLocked ? `ОТДЫХ` : `${Math.floor(game.stamina)} / ${game.maxStamina}`;
+
+            if(game.activeContract) {
+                document.getElementById('contract-ui').style.display = "block";
+                let diff = game.activeContract.end - Date.now();
+                let m = Math.floor(diff/60000); let s = Math.floor((diff%60000)/1000);
+                document.getElementById('contract-timer').innerText = `${m}:${s<10?'0'+s:s}`;
+            } else document.getElementById('contract-ui').style.display = "none";
+            
+            let mist = DB.mistresses.find(m => m.id === game.equipped.mistress);
+            document.getElementById('mistress-icon').style.backgroundImage = `url('${mist.img}')`;
+            document.getElementById('mistress-name-tag').innerText = mist.name;
+            let belt = DB.belts.find(b => b.id === game.equipped.belt);
+            document.getElementById('belt-visual').style.backgroundImage = `url('${belt.img}')`;
+
+            // Статус бар
+            const sb = document.getElementById('ui-status-bar'); sb.innerHTML = '';
+            
+            // 1. Надетые предметы
+            game.equipped.acc.forEach(accId => {
+                let item = DB.acc.find(a => a.id === accId);
+                let tKey = (item.type === 'air') ? 'bulb' : (item.type==='weight'?'plug':(item.type==='water'?'enema':'electro'));
+                let fatigue = game.accFatigue[tKey] || 0;
+                let html = `<div class="status-icon" style="background-image:url('${item.img}')">`;
+                html += `<div class="fatigue-bar"><div class="fatigue-fill ${fatigue>80?'danger':''}" style="width:${fatigue}%"></div></div></div>`;
+                sb.innerHTML += html;
+            });
+
+            // 2. Активные Дебаффы
+            let types = ['bulb', 'plug', 'enema', 'electro'];
+            types.forEach(tKey => {
+                if(Date.now() < game.activeDebuffs[tKey]) {
+                     let timeLeft = Math.ceil((game.activeDebuffs[tKey] - Date.now())/1000);
+                     let symbol = (tKey==='bulb')?'💥':(tKey==='plug')?'🌪️':(tKey==='electro')?'💤':'💧';
+                     sb.innerHTML += `<div class="status-icon debuff-icon"><div class="debuff-symbol">${symbol}</div><div class="status-timer">${Math.ceil(timeLeft/60)}m</div></div>`;
+                }
+            });
+
+            if(Date.now() < game.infiniteStaminaEnd) sb.innerHTML += `<div class="status-icon" style="border-color:#00ffff; color:#00ffff;">∞</div>`;
+            if(Date.now() < game.scoreMultEnd) sb.innerHTML += `<div class="status-icon" style="border-color:gold; color:gold;">x5</div>`;
+            if(sb.innerHTML === '') sb.innerHTML = '<div style="font-size:10px; color:#666; margin-left:5px;">Нажми для деталей...</div>';
+            
+            document.getElementById('mute-btn').innerText = `Голос Госпожи: ${game.settings.muteMistress ? "ВЫКЛ" : "ВКЛ"}`;
+        }
+
+        // --- ДЕТАЛИ ---
+        function openStatusDetails() {
+            openModal('status-modal');
+            const tbody = document.getElementById('status-table-body'); tbody.innerHTML = '';
+
+            let belt = DB.belts.find(b => b.id === game.equipped.belt);
+            let bLvl = game.beltLevels[belt.id] || 1;
+            let bPower = getBeltPower(belt.id);
+            addRow(tbody, `Пояс (Lvl ${bLvl})`, `+${bPower} к клику`, 'click');
+
+            game.equipped.acc.forEach(id => {
+                let item = DB.acc.find(a => a.id === id);
+                let val = getAccEffectVal(id);
+                let desc = (item.type === 'electro' || item.type === 'water') ? `+${val}/сек` : (item.type === 'air' ? `+${val}% Клика` : `+${val} Удара`);
+                addRow(tbody, item.name, desc, 'plus');
+            });
+
+            // Показываем дебаффы в таблице
+            let types = ['bulb', 'plug', 'enema', 'electro'];
+            types.forEach(tKey => {
+                if(Date.now() < game.activeDebuffs[tKey]) {
+                    let name = (tKey==='bulb')?'Груша':(tKey==='plug')?'Пробка':(tKey==='electro')?'Стим':'Клизма';
+                    let timeLeft = Math.ceil((game.activeDebuffs[tKey] - Date.now())/1000);
+                    addRow(tbody, `${name} (Снято)`, `Штраф еще ${timeLeft}с`, 'bad');
+                }
+            });
+        }
+        function addRow(tbody, name, effect, type) {
+            let color = type==='plus'?'#00ff00':(type==='click'?'#00ffff':(type==='bad'?'#ff4444':'#ccc'));
+            tbody.innerHTML += `<tr><td>${name}</td><td style="color:${color}">${effect}</td></tr>`;
+        }
+
+        // --- ИНВЕНТАРЬ ---
+        function showPreview(mode, item, tab, owned) {
+            let p = document.getElementById(mode+'-preview'); p.style.display = 'flex';
+            document.getElementById(mode+'-p-title').innerText = item.name;
+            
+            let desc = item.desc; 
+            if(owned) {
+                if(tab === 'belts') {
+                    let lvl = game.beltLevels[item.id] || 1;
+                    let pwr = getBeltPower(item.id);
+                    let nextPwr = Math.floor(item.power * (1 + (lvl)*0.25));
+                    desc = `Сила: ${pwr} (Ур.${lvl}). След. уровень: ${nextPwr}`;
+                } else if (tab === 'acc') {
+                    let lvl = game.accLevels[item.id] || 1;
+                    let val = getAccEffectVal(item.id);
+                    let nextVal = Math.floor(item.base * (1 + (lvl)*0.2));
+                    desc = `Эффект: ${val} (Ур.${lvl}). След. уровень: ${nextVal}`;
+                }
+            }
+            document.getElementById(mode+'-p-desc').innerText = desc;
+            
+            if(mode === 'shop') {
+                let btn = document.getElementById('shop-buy-btn');
+                document.getElementById('shop-p-price').innerText = `Цена: ${item.price}`;
+                if(owned) { btn.innerText = "Куплено"; btn.disabled = true; }
+                else { btn.innerText = "Купить"; btn.disabled = false; btn.onclick = () => buyItem(item, tab); }
+            } else { 
+                let btn = document.getElementById('inv-equip-btn');
+                let upgBtn = document.getElementById('inv-upg-btn');
+                let equipped = tab==='belts'?game.equipped.belt===item.id : game.equipped.acc.includes(item.id);
+                
+                if(tab==='belts') {
+                    btn.innerText = equipped ? "Надето" : "Надеть"; btn.disabled = equipped;
+                    btn.onclick = () => { game.equipped.belt = item.id; renderInventory(tab); updateUI(); };
+                } else {
+                    // Проверка дебаффа перед надеванием
+                    let tKey = (item.type === 'air') ? 'bulb' : (item.type==='weight'?'plug':(item.type==='water'?'enema':'electro'));
+                    let isDebuffed = Date.now() < game.activeDebuffs[tKey];
+
+                    btn.innerText = equipped ? "Снять" : (isDebuffed ? "Остывает..." : "Надеть"); 
+                    btn.disabled = isDebuffed && !equipped; 
+                    
+                    btn.onclick = () => {
+                        if(isDebuffed) { alert("Предмет перегрет/сломан! Ждите окончания штрафа."); return; }
+                        if(equipped) game.equipped.acc = game.equipped.acc.filter(x=>x!==item.id); else game.equipped.acc.push(item.id);
+                        renderInventory(tab); updateUI();
+                    };
+                }
+
+                upgBtn.style.display = 'block';
+                let curLvl = (tab==='belts') ? (game.beltLevels[item.id]||1) : (game.accLevels[item.id]||1);
+                let cost = Math.floor(item.price * curLvl * 0.5) + 500;
+                
+                if(curLvl >= 10) { upgBtn.innerText = "МАКС УРОВЕНЬ"; upgBtn.disabled = true; } 
+                else {
+                    upgBtn.innerText = `Улучшить (->Lvl ${curLvl+1}) за ${cost}`;
+                    upgBtn.disabled = false;
+                    upgBtn.onclick = () => {
+                        if(game.score >= cost) {
+                            game.score -= cost;
+                            if(tab==='belts') game.beltLevels[item.id] = curLvl+1; else game.accLevels[item.id] = curLvl+1;
+                            showPreview(mode, item, tab, true); updateUI();
+                        } else alert("Мало очков!");
+                    };
+                }
             }
         }
 
-        // --- ЭФФЕКТЫ ---
-        function showFloatingText(x, y, text) {
-            const el = document.createElement('div');
-            el.classList.add('floating-text');
-            el.innerText = text;
-            const randomX = (Math.random() - 0.5) * 40;
-            el.style.left = (x + randomX) + 'px';
-            el.style.top = y + 'px';
-            document.body.appendChild(el);
-            setTimeout(() => el.remove(), 800);
+        // --- ОСТАЛЬНЫЕ ФУНКЦИИ БЕЗ ИЗМЕНЕНИЙ ---
+        function renderShop(tab) {
+            const c = document.getElementById('shop-container'); c.innerHTML = '';
+            document.getElementById('shop-preview').style.display = 'none';
+            let list = tab==='belts'?DB.belts : (tab==='acc'?DB.acc : DB.themes);
+            list.forEach(item => {
+                let owned = false;
+                if(tab==='belts') owned = game.inventory.belts.includes(item.id);
+                else if(tab==='acc') owned = game.inventory.acc.includes(item.id);
+                else owned = game.inventory.themes.includes(item.id);
+                let el = document.createElement('div'); el.className = `item-card ${owned?'owned':''}`;
+                el.innerHTML = `<div class="item-img" style="background-image:url('${item.img}')"></div><div>${item.name}</div><div style="font-size:10px;color:#d4af37">${item.price}</div>`;
+                el.onclick = () => {
+                    document.querySelectorAll('.item-card').forEach(x => x.classList.remove('selected'));
+                    el.classList.add('selected'); showPreview('shop', item, tab, owned);
+                };
+                c.appendChild(el);
+            });
         }
-
-        loadGame();
+        function buyItem(item, tab) {
+            if(game.score >= item.price) {
+                game.score -= item.price;
+                if(tab==='belts') { game.inventory.belts.push(item.id); game.beltLevels[item.id] = 1; }
+                else if(tab==='acc') { game.inventory.acc.push(item.id); game.accLevels[item.id] = 1; }
+                else game.inventory.themes.push(item.id);
+                renderShop(tab); updateUI();
+            } else alert("Мало очков!");
+        }
+        function renderInventory(tab) {
+            const c = document.getElementById('inventory-container'); c.innerHTML = '';
+            document.getElementById('inv-preview').style.display = 'none';
+            let list = tab==='belts'?DB.belts:DB.acc;
+            let myInv = tab==='belts'?game.inventory.belts:game.inventory.acc;
+            myInv.forEach(id => {
+                let item = list.find(x => x.id === id);
+                let eq = tab==='belts'?game.equipped.belt===id : game.equipped.acc.includes(id);
+                let lvl = (tab==='belts')?(game.beltLevels[id]||1):(game.accLevels[id]||1);
+                let el = document.createElement('div'); el.className = `item-card ${eq?'equipped':''}`;
+                el.innerHTML = `<div class="item-img" style="background-image:url('${item.img}')"></div><div>${item.name}</div><div class="item-lvl-tag">${lvl}</div>`;
+                el.onclick = () => showPreview('inv', item, tab, true);
+                c.appendChild(el);
+            });
+        }
+        function openModal(id) { closeModals(); document.getElementById(id).style.display = 'flex'; }
+        function closeModals() { document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); }
+        function cheatAdd() { game.score += 5000; updateUI(); }
+        function hasAccType(t) { return game.equipped.acc.some(id => DB.acc.find(a => a.id === id).type === t); }
+        function spawnText(txt, x, y, c) {
+            let el = document.createElement('div'); el.className = 'floater'; el.innerText = txt; el.style.left = x+'px'; el.style.top = y+'px'; el.style.color = c;
+            document.body.appendChild(el); setTimeout(() => el.remove(), 1000);
+        }
+        function checkAchievements() {
+            DB.achievements.forEach(ach => {
+                if(!game.achieved.includes(ach.id) && ach.check(game)) {
+                    game.achieved.push(ach.id);
+                    document.getElementById('toast').innerText = "🏆 " + ach.name;
+                    document.getElementById('toast').style.display='block';
+                    setTimeout(()=>document.getElementById('toast').style.display='none',3000);
+                }
+            });
+        }
+        function renderAchievements() {
+            const list = document.getElementById('ach-list'); list.innerHTML = '';
+            DB.achievements.forEach(ach => {
+                let u = game.achieved.includes(ach.id);
+                list.innerHTML += `<div style="padding:5px;border-bottom:1px solid #444;color:${u?'gold':'#555'}">${u?'🏆':'🔒'} ${ach.name}</div>`;
+            });
+        }
+        function renderLevelMenu() {
+            document.getElementById('lvl-val').innerText = game.level;
+            document.getElementById('lvl-price').innerText = Math.floor(300 * Math.pow(1.3, game.level - 1));
+            const c = document.getElementById('mistress-list-container'); c.innerHTML = '';
+            DB.mistresses.forEach(m => {
+                let locked = game.level < m.reqLvl;
+                let active = game.equipped.mistress === m.id;
+                let el = document.createElement('div');
+                el.style.cssText = `display:flex;align-items:center;gap:10px;background:#111;padding:5px;margin-bottom:5px;border:1px solid #444;opacity:${locked?0.5:1};border-color:${active?'#d4af37':'#444'}`;
+                el.innerHTML = `<div style="width:50px;height:50px;background:url('${m.img}') center/cover;border-radius:50%;"></div>
+                    <div style="text-align:left;flex-grow:1;"><div style="color:#d4af37">${m.name}</div><div style="font-size:10px;color:#aaa;">${m.desc}</div></div>
+                    ${!locked && !active ? '<button style="font-size:10px;">Нанять</button>' : ''}`;
+                if(!locked && !active) el.onclick = () => { game.equipped.mistress = m.id; renderLevelMenu(); updateUI(); };
+                c.appendChild(el);
+            });
+        }
+        function buyLevel() {
+            let cost = Math.floor(300 * Math.pow(1.3, game.level - 1));
+            if(game.score >= cost) { game.score -= cost; game.level++; game.maxStamina += 20; game.stamina = game.maxStamina; renderLevelMenu(); updateUI(); }
+        }
+        function openMistressMenu() {
+            openModal('mistress-menu-modal');
+            let mist = DB.mistresses.find(m => m.id === game.equipped.mistress);
+            document.getElementById('m-menu-img').style.backgroundImage = `url('${mist.img}')`;
+            document.getElementById('m-menu-name').innerText = mist.name;
+        }
+        function openRoulette() { openModal('roulette-modal'); }
+        function startDialogue(nodeId) {
+            let mist = DB.mistresses.find(m => m.id === game.equipped.mistress);
+            if(nodeId === 'start') nodeId = mist.dialogueRoot;
+            openModal('dialogue-modal');
+            let node = DB.dialogues[nodeId];
+            if(!node) { closeModals(); return; }
+            if(node.action) node.action(game);
+            document.getElementById('dia-text').innerText = node.text;
+            const opts = document.getElementById('dia-options'); opts.innerHTML = '';
+            node.options.forEach(opt => {
+                let d = document.createElement('div'); d.className = 'd-opt'; d.innerText = opt.t;
+                d.onclick = () => { if(opt.next === 'close') { closeModals(); updateUI(); } else startDialogue(opt.next); };
+                opts.appendChild(d);
+            });
+        }
+        function toggleMute() { game.settings.muteMistress = !game.settings.muteMistress; updateUI(); }
+        function playRoulette() {
+            if(game.score < 50) { document.getElementById('roulette-result').innerText = "Мало очков!"; return; }
+            game.score -= 50; updateUI();
+            document.getElementById('spin-btn').disabled = true;
+            document.getElementById('roulette-result').innerText = "Крутим...";
+            setTimeout(() => {
+                let r = Math.floor(Math.random() * 6);
+                let txt = "";
+                switch(r) {
+                    case 0: game.score = Math.max(0, game.score-100); txt = "-100 очков!"; break;
+                    case 1: game.score += 100; txt = "+100 очков!"; break;
+                    case 2: game.staminaLocked = true; game.staminaLockEnd = Date.now()+300000; txt = "Отдых 5 мин!"; break;
+                    case 3: game.infiniteStaminaEnd = Date.now()+300000; game.stamina=game.maxStamina; txt = "Бесконечная стамина!"; break;
+                    case 4: game.scoreMultVal = 5; game.scoreMultEnd = Date.now()+300000; txt = "x5 Доход (5м)!"; break;
+                    case 5: game.cursedClicks = 100; txt = "100 пустых кликов!"; break;
+                }
+                document.getElementById('roulette-result').innerText = txt;
+                document.getElementById('spin-btn').disabled = false;
+                updateUI();
+            }, 1000);
+        }
+        function renderContracts() {
+            const l = document.getElementById('contract-list'); l.innerHTML = '';
+            for(let i=0; i<3; i++) {
+                let r = Math.floor(Math.random()*60)+15; let rew = r*10*game.level;
+                let d = document.createElement('div'); d.style.cssText = "border:1px solid #555;padding:10px;margin:5px;border-radius:5px;";
+                d.innerHTML = `<div>⏳ ${r} мин</div><div style="color:#d4af37">Награда: ${rew}</div>`;
+                let b = document.createElement('button'); b.className = 'lvl-badge'; b.innerText = "Принять";
+                b.onclick = () => { game.activeContract = { end: Date.now()+r*60000, reward: rew }; closeModals(); updateUI(); };
+                d.appendChild(b); l.appendChild(d);
+            }
+        }
+        updateUI();
     </script>
 </body>
 </html>
